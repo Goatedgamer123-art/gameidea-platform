@@ -43,6 +43,8 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 .auth-tabs button.active{background:#302a49;color:#fff}
 .auth-form label{margin:15px 0 8px}
 .auth-form input{padding:13px}
+.auth-link{display:block;margin:14px auto 0;padding:5px;border:0;background:transparent;color:#c9c0ff;font-size:14px;cursor:pointer;text-decoration:underline}
+.auth-link[hidden]{display:none}
 .auth-message{display:none;margin-top:15px;padding:12px;border-radius:9px;background:#29233e;color:#c8bdff;font-size:13px;line-height:1.5}
 .auth-message.show{display:block}
 .auth-note{margin:16px 0 0;color:#777;font-size:12px;line-height:1.5}
@@ -114,11 +116,13 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
     <input id="accountUsername" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="3–20 Zeichen: Buchstaben, Zahlen, _">
     <p style="margin:6px 0;color:#888;font-size:12px">Jeder Username kann nur einmal vergeben werden.</p>
    </div>
-   <label for="accountEmail">E-Mail-Adresse</label>
-   <input id="accountEmail" type="email" autocomplete="email" required placeholder="name@beispiel.de">
-   <label for="accountPassword">Passwort</label>
-   <input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Mindestens 8 Zeichen">
+   <div id="emailField"><label for="accountEmail">E-Mail-Adresse</label>
+   <input id="accountEmail" type="email" autocomplete="email" required placeholder="name@beispiel.de"></div>
+   <div id="passwordField"><label for="accountPassword" id="passwordLabel">Passwort</label>
+   <input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Mindestens 8 Zeichen"></div>
    <button class="primary" id="authSubmit" type="submit">Anmelden</button>
+   <button class="auth-link" id="forgotPassword" type="button">Passwort vergessen?</button>
+   <button class="auth-link" id="resendConfirmation" type="button" hidden>Bestätigungsmail erneut senden</button>
   </form>
   <div class="auth-message" id="authMessage" role="status"></div>
   <p class="auth-note" id="authNote">Registriere dich kostenlos, um Spielideen einzureichen und deine Einsendungen später wiederzufinden.</p>
@@ -144,6 +148,7 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 (() => {
 const SUPABASE_URL = "https://jbpsorqowfrcsyjrhffs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BI44ZDsPz6yCPIYWoTNRrA_uJXyPpst";
+const AUTH_REDIRECT = "https://goatedgamer123-art.github.io/gameidea-platform/";
 let gameIdeaClient = null;
 const supabaseReady = (async () => {
  if (!window.supabase?.createClient) {
@@ -182,6 +187,10 @@ const message=document.getElementById("authMessage");
 const authForm=document.getElementById("authForm");
 const accountPanel=document.getElementById("accountPanel");
 const authNote=document.getElementById("authNote");
+const emailField=document.getElementById("accountEmail");
+const forgotPassword=document.getElementById("forgotPassword");
+const resendConfirmation=document.getElementById("resendConfirmation");
+let recovering=false;
 let mode="login";
 let currentUser=null;
 let isGameIdeaAdmin=false;
@@ -196,6 +205,9 @@ function showMessage(text,isError=false){
 function setMode(next){
  mode=next;
  const registering=mode==="register";
+ const resetting=mode==="reset";
+ const recovery=mode==="recovery";
+ loginTab.parentElement.hidden=recovery;
  loginTab.classList.toggle("active",!registering);
  registerTab.classList.toggle("active",registering);
  loginTab.setAttribute("aria-selected",String(!registering));
@@ -203,16 +215,28 @@ function setMode(next){
  nameField.hidden=!registering;
  usernameField.disabled=!registering;
  usernameField.required=registering;
- password.autocomplete=registering?"new-password":"current-password";
- submit.textContent=registering?"Konto erstellen":"Anmelden";
- title.textContent=registering?"Konto erstellen":"Willkommen zurück";
- subtitle.textContent=registering?"Erstelle dein kostenloses GameIdea-Konto.":"Melde dich mit deinem Konto an.";
+ document.getElementById("emailField").hidden=recovery;
+ emailField.disabled=recovery;
+ emailField.required=!recovery;
+ document.getElementById("passwordField").hidden=resetting;
+ password.disabled=resetting;
+ password.required=!resetting;
+ password.value="";
+ password.autocomplete=registering||recovery?"new-password":"current-password";
+ document.getElementById("passwordLabel").textContent=recovery?"Neues Passwort":"Passwort";
+ forgotPassword.hidden=mode!=="login";
+ resendConfirmation.hidden=mode!=="register";
+ submit.textContent=registering?"Konto erstellen":resetting?"Link anfordern":recovery?"Passwort speichern":"Anmelden";
+ title.textContent=registering?"Konto erstellen":resetting?"Passwort zurücksetzen":recovery?"Neues Passwort festlegen":"Willkommen zurück";
+ subtitle.textContent=registering?"Erstelle dein kostenloses GameIdea-Konto.":resetting?"Gib deine E-Mail-Adresse ein, um einen Link anzufordern.":recovery?"Wähle ein neues Passwort mit mindestens 8 Zeichen.":"Melde dich mit deinem Konto an.";
  message.classList.remove("show");
  authForm.hidden=false;
  accountPanel.hidden=true;
  authNote.hidden=false;
 }
 function showSignedOut(){
+ recovering=false;
+ setMode("login");
  currentUser=null;
  document.getElementById("profileButton").title="Anmelden";
  document.getElementById("profileButton").setAttribute("aria-label","Anmelden oder registrieren");
@@ -226,6 +250,7 @@ function showSignedOut(){
  subtitle.textContent="Melde dich an oder erstelle ein kostenloses Konto.";
 }
 function showAccount(user){
+ if(recovering) return;
  currentUser=user;
  checkAdminAccess(user);
  authForm.hidden=true;
@@ -325,6 +350,7 @@ async function loadMyIdeas(){
 }
 window.openGameIdeaAuth=function(event){
  if(event){event.preventDefault();event.stopPropagation();}
+ if(recovering){backdrop.classList.add("open");return false;}
  if(!currentUser){
   backdrop.hidden=false;
   backdrop.classList.add("open");
@@ -350,6 +376,18 @@ backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeAuthModal();})
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAuthModal();});
 loginTab.addEventListener("click",()=>{loginTab.parentElement.hidden=false;setMode("login");});
 registerTab.addEventListener("click",()=>{loginTab.parentElement.hidden=false;setMode("register");});
+forgotPassword.addEventListener("click",()=>setMode("reset"));
+resendConfirmation.addEventListener("click",async()=>{
+ if(!emailField.reportValidity()) return;
+ resendConfirmation.disabled=true;
+ try{
+  await supabaseReady;
+  const {error}=await gameIdeaClient.auth.resend({type:"signup",email:emailField.value.trim(),options:{emailRedirectTo:AUTH_REDIRECT}});
+  if(error) throw error;
+  showMessage("Wenn für diese Adresse eine Bestätigung aussteht, wurde eine neue Mail angefordert. Bitte prüfe auch den Spam-Ordner.");
+ }catch(err){showMessage("Bestätigungsmail konnte nicht angefordert werden: "+err.message,true);}
+ finally{resendConfirmation.disabled=false;}
+});
 
 authForm.addEventListener("submit",async e=>{
  e.preventDefault();
@@ -359,7 +397,19 @@ authForm.addEventListener("submit",async e=>{
  try{
   const email=document.getElementById("accountEmail").value.trim();
   const pass=password.value;
-  if(mode==="register"){
+  if(mode==="reset"){
+   const {error}=await gameIdeaClient.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT});
+   if(error) throw error;
+   showMessage("Wenn ein Konto zu dieser Adresse besteht, wurde ein Link zum Zurücksetzen angefordert. Prüfe auch den Spam-Ordner.");
+  }else if(mode==="recovery"){
+   if(!recovering) throw new Error("Bitte fordere einen neuen Link zum Zurücksetzen an.");
+   const {data,error}=await gameIdeaClient.auth.updateUser({password:pass});
+   if(error) throw error;
+   recovering=false;
+   password.value="";
+   showAccount(data.user);
+   showMessage("Dein Passwort wurde geändert.");
+  }else if(mode==="register"){
    const username=usernameField.value.trim();
    if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) throw new Error("Der Username muss 3–20 Zeichen lang sein und darf nur Buchstaben, Zahlen und Unterstriche enthalten.");
    const {data:available,error:availabilityError}=await gameIdeaClient.rpc("is_gameidea_username_available",{candidate:username});
@@ -367,21 +417,21 @@ authForm.addEventListener("submit",async e=>{
    if(available!==true) throw new Error("Dieser Username ist bereits vergeben. Bitte wähle einen anderen.");
    const {data,error}=await gameIdeaClient.auth.signUp({
     email,password:pass,
-    options:{data:{username},emailRedirectTo:window.location.href.split("#")[0]}
+    options:{data:{username},emailRedirectTo:AUTH_REDIRECT}
    });
    if(error){
     if(/profiles_username_lower_unique|duplicate key|unique/i.test(error.message||"")) throw new Error("Dieser Username ist bereits vergeben. Bitte wähle einen anderen.");
     throw error;
    }
    if(data.session&&data.user){showAccount(data.user);showMessage("Dein Konto wurde erstellt. Willkommen bei GameIdea!");}
-   else{showMessage("Fast geschafft! Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach. Danach kannst du dich anmelden.");}
+   else{showMessage("Wenn deine Registrierung neu ist, wurde eine Bestätigungsmail angefordert. Prüfe auch den Spam-Ordner. Falls du bereits ein Konto hast, melde dich an oder nutze „Passwort vergessen?“");}
   }else{
    const {data,error}=await gameIdeaClient.auth.signInWithPassword({email,password:pass});
    if(error) throw error;
    showAccount(data.user);
   }
  }catch(err){showMessage(err.message||"Es ist ein Fehler aufgetreten.",true);}
- finally{submit.disabled=false;submit.textContent=mode==="register"?"Konto erstellen":"Anmelden";}
+ finally{submit.disabled=false;submit.textContent=mode==="register"?"Konto erstellen":mode==="reset"?"Link anfordern":mode==="recovery"?"Passwort speichern":"Anmelden";}
 });
 document.getElementById("logoutButton").addEventListener("click",async()=>{
  try {
@@ -394,12 +444,15 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
 });
 supabaseReady.then(async()=>{
  gameIdeaClient.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_IN" && session?.user) queueMicrotask(()=>showAccount(session.user));
+  if(event==="PASSWORD_RECOVERY" && session?.user){
+   recovering=true;
+   queueMicrotask(()=>{setMode("recovery");backdrop.classList.add("open");});
+  }else if(event==="SIGNED_IN" && session?.user) queueMicrotask(()=>showAccount(session.user));
   if(event==="SIGNED_OUT") queueMicrotask(showSignedOut);
  });
  const {data:{user},error}=await gameIdeaClient.auth.getUser();
  if(error) console.warn("GameIdea Sitzung konnte nicht geladen werden:",error.message);
- if(user) showAccount(user); else showSignedOut();
+ if(user) showAccount(user); else if(!recovering) showSignedOut();
 }).catch(err=>console.error("GameIdea Auth konnte nicht gestartet werden:",err));
 
 document.getElementById("ideaForm").addEventListener("submit",async function(e){
