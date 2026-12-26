@@ -33,7 +33,7 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 /* Account dialog */
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
 .modal-backdrop.open{display:flex}
-.auth-modal{width:100%;max-width:430px;position:relative;background:#141720;border:1px solid #343044;border-radius:18px;padding:28px;box-shadow:0 24px 80px #0009}
+.auth-modal{width:100%;max-width:430px;max-height:92vh;overflow:auto;position:relative;background:#141720;border:1px solid #343044;border-radius:18px;padding:28px;box-shadow:0 24px 80px #0009}
 .auth-modal h2{margin:0 35px 8px 0;font-size:25px}
 .auth-subtitle{color:#999;font-size:14px;line-height:1.5;margin:0 0 20px}
 .close-modal{position:absolute;right:17px;top:15px;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:9px;background:#252936;color:#ddd;font-size:23px;cursor:pointer}
@@ -45,6 +45,19 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 .auth-message{display:none;margin-top:15px;padding:12px;border-radius:9px;background:#29233e;color:#c8bdff;font-size:13px;line-height:1.5}
 .auth-message.show{display:block}
 .auth-note{margin:16px 0 0;color:#777;font-size:12px;line-height:1.5}
+.admin-trigger{display:none;margin:14px 0 0;padding:12px 15px;border:1px solid #6f60c8;border-radius:9px;background:#282242;color:#d9d2ff;font-weight:bold;cursor:pointer}
+.admin-panel{margin-top:20px;padding-top:18px;border-top:1px solid #343044}
+.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.admin-toolbar select{max-width:230px;padding:10px}
+.admin-table-wrap{overflow:auto;border:1px solid #303545;border-radius:10px}
+.admin-table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
+.admin-table th,.admin-table td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #303545}
+.admin-table th{color:#c9c0ff;background:#1c1b2a}
+.admin-table td{color:#ddd}
+.admin-table .idea-description{white-space:pre-wrap;min-width:220px;max-width:330px;color:#aaa}
+.admin-action{padding:7px 9px;margin:2px;border:1px solid #46405f;border-radius:7px;background:#252139;color:#eee;cursor:pointer}
+.admin-action.danger{border-color:#71404a;color:#ffb7bd}
+.admin-status{color:#aaa;font-size:13px;margin:10px 0}
 @media(max-width:500px){header{padding:17px 20px}.header-actions{gap:15px}nav a{font-size:12px}.hero{padding-top:65px}.card{padding:20px}.auth-modal{padding:23px}}
 </style>
 </head>
@@ -108,6 +121,14 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
   <div class="auth-message" id="authMessage" role="status"></div>
   <p class="auth-note" id="authNote">Registriere dich kostenlos, um Spielideen einzureichen und deine Einsendungen später wiederzufinden.</p>
   <div id="accountPanel" hidden>
+   <button class="admin-trigger" id="adminButton" type="button">⚙ Adminbereich – alle Spielideen</button>
+   <section class="admin-panel" id="adminPanel" hidden>
+    <h3 style="margin:0 0 8px">GameIdea – Verwaltung</h3>
+    <p style="margin:0;color:#999;font-size:13px">Alle eingereichten Spielideen. Du kannst filtern, favorisieren, kopieren und löschen.</p>
+    <div class="admin-toolbar"><select id="genreFilter" aria-label="Nach Genre filtern"><option value="">Alle Genres</option></select><select id="sortIdeas" aria-label="Sortierung"><option value="genre">Nach Genre</option><option value="newest">Neueste zuerst</option><option value="favorites">Favoriten zuerst</option></select></div>
+    <div class="admin-status" id="adminStatus">Lade Spielideen …</div>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Favorit</th><th>Titel</th><th>Genre</th><th>Beschreibung</th><th>Eingereicht von</th><th>Datum</th><th>Aktionen</th></tr></thead><tbody id="adminIdeasBody"></tbody></table></div>
+   </section>
    <div class="auth-message show" id="accountStatus"></div>
    <h3 style="margin:22px 0 10px">Meine Spielideen</h3>
    <div id="myIdeas" style="color:#aaa;font-size:14px;line-height:1.6">Lade deine Einsendungen …</div>
@@ -137,6 +158,8 @@ const accountPanel=document.getElementById("accountPanel");
 const authNote=document.getElementById("authNote");
 let mode="login";
 let currentUser=null;
+let isGameIdeaAdmin=false;
+let allAdminIdeas=[];
 
 function showMessage(text,isError=false){
  message.textContent=text;
@@ -164,6 +187,7 @@ function setMode(next){
 }
 function showAccount(user){
  currentUser=user;
+ checkAdminAccess(user);
  authForm.hidden=true;
  loginTab.parentElement.hidden=true;
  accountPanel.hidden=false;
@@ -174,6 +198,66 @@ function showAccount(user){
  document.getElementById("profileButton").title="Mein Konto";
  loadMyIdeas();
 }
+async function checkAdminAccess(user){
+ const adminButton=document.getElementById("adminButton");
+ const {data,error}=await supabase.rpc("is_gameidea_admin");
+ isGameIdeaAdmin=!error && data===true;
+ adminButton.style.display=isGameIdeaAdmin?"block":"none";
+ if(!isGameIdeaAdmin)document.getElementById("adminPanel").hidden=true;
+}
+async function loadAdminIdeas(){
+ const status=document.getElementById("adminStatus"), body=document.getElementById("adminIdeasBody");
+ status.textContent="Lade alle Spielideen …";body.replaceChildren();
+ const {data,error}=await supabase.from("ideas").select("id,title,genre,description,email,created_at,is_favorite").order("genre",{ascending:true}).order("created_at",{ascending:false});
+ if(error){status.textContent="Fehler beim Laden: "+error.message;return;}
+ allAdminIdeas=data||[];
+ const genres=[...new Set(allAdminIdeas.map(x=>x.genre||"Ohne Genre"))].sort((a,b)=>a.localeCompare(b,"de"));
+ const filter=document.getElementById("genreFilter"),old=filter.value;
+ filter.replaceChildren(new Option("Alle Genres",""));genres.forEach(g=>filter.add(new Option(g,g)));
+ if(genres.includes(old))filter.value=old;
+ renderAdminIdeas();
+}
+function renderAdminIdeas(){
+ const body=document.getElementById("adminIdeasBody");body.replaceChildren();
+ const genre=document.getElementById("genreFilter").value,sort=document.getElementById("sortIdeas").value;
+ let rows=allAdminIdeas.filter(x=>!genre||((x.genre||"Ohne Genre")===genre));
+ if(sort==="newest")rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ else if(sort==="favorites")rows.sort((a,b)=>Number(b.is_favorite)-Number(a.is_favorite)||String(a.genre).localeCompare(String(b.genre),"de"));
+ else rows.sort((a,b)=>String(a.genre).localeCompare(String(b.genre),"de")||String(a.title).localeCompare(String(b.title),"de"));
+ document.getElementById("adminStatus").textContent=rows.length+" von "+allAdminIdeas.length+" Spielideen";
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="Keine Spielideen in dieser Auswahl.";tr.append(td);body.append(tr);return;}
+ rows.forEach(idea=>{
+  const tr=document.createElement("tr");
+  const add=(value,cls)=>{const td=document.createElement("td");if(value instanceof Node)td.append(value);else td.textContent=value;if(cls)td.className=cls;tr.append(td);return td;};
+  const fav=document.createElement("button");fav.className="admin-action";fav.textContent=idea.is_favorite?"★":"☆";fav.title="Favorit umschalten";fav.addEventListener("click",()=>toggleFavorite(idea));add(fav);
+  add(idea.title||"Ohne Titel");add(idea.genre||"Ohne Genre");add(idea.description||"","idea-description");add(idea.email||"Nicht angegeben");add(new Date(idea.created_at).toLocaleDateString("de-DE"));
+  const actions=document.createElement("td"),copy=document.createElement("button"),del=document.createElement("button");
+  copy.className="admin-action";copy.textContent="Kopieren";copy.addEventListener("click",()=>copyIdea(idea));
+  del.className="admin-action danger";del.textContent="Löschen";del.addEventListener("click",()=>deleteIdea(idea));
+  actions.append(copy,del);tr.append(actions);body.append(tr);
+ });
+}
+async function toggleFavorite(idea){
+ const {error}=await supabase.from("ideas").update({is_favorite:!idea.is_favorite}).eq("id",idea.id);
+ if(error){document.getElementById("adminStatus").textContent="Favorit konnte nicht geändert werden: "+error.message;return;}
+ idea.is_favorite=!idea.is_favorite;renderAdminIdeas();
+}
+async function deleteIdea(idea){
+ if(!confirm("Spielidee „"+idea.title+"“ wirklich dauerhaft löschen?"))return;
+ const {error}=await supabase.from("ideas").delete().eq("id",idea.id);
+ if(error){document.getElementById("adminStatus").textContent="Löschen fehlgeschlagen: "+error.message;return;}
+ allAdminIdeas=allAdminIdeas.filter(x=>x.id!==idea.id);renderAdminIdeas();
+}
+async function copyIdea(idea){
+ const content="Titel: "+idea.title+"\nGenre: "+idea.genre+"\n\n"+idea.description;
+ try{await navigator.clipboard.writeText(content);document.getElementById("adminStatus").textContent="Spielidee wurde kopiert.";}
+ catch(e){document.getElementById("adminStatus").textContent="Kopieren wurde vom Browser blockiert.";}
+}
+document.getElementById("adminButton").addEventListener("click",()=>{
+ const panel=document.getElementById("adminPanel");panel.hidden=!panel.hidden;if(!panel.hidden)loadAdminIdeas();
+});
+document.getElementById("genreFilter").addEventListener("change",renderAdminIdeas);
+document.getElementById("sortIdeas").addEventListener("change",renderAdminIdeas);
 async function loadMyIdeas(){
  const list=document.getElementById("myIdeas");
  list.textContent="Lade deine Einsendungen …";
