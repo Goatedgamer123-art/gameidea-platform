@@ -106,13 +106,23 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
    <button class="primary" id="authSubmit" type="submit">Anmelden</button>
   </form>
   <div class="auth-message" id="authMessage" role="status"></div>
-  <p class="auth-note">Die Kontooberfläche ist vorbereitet. Echte Registrierung und Anmeldung werden erst funktionieren, wenn ein sicherer Authentifizierungsdienst mit der Website verbunden ist.</p>
+  <p class="auth-note" id="authNote">Registriere dich kostenlos, um Spielideen einzureichen und deine Einsendungen später wiederzufinden.</p>
+  <div id="accountPanel" hidden>
+   <div class="auth-message show" id="accountStatus"></div>
+   <h3 style="margin:22px 0 10px">Meine Spielideen</h3>
+   <div id="myIdeas" style="color:#aaa;font-size:14px;line-height:1.6">Lade deine Einsendungen …</div>
+   <button class="primary" id="logoutButton" type="button">Abmelden</button>
+  </div>
  </section>
 </div>
 
 <footer>GameIdea. – Jede große Idee beginnt irgendwo.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
 <script>
-document.getElementById("ideaForm").addEventListener("submit",function(e){e.preventDefault();document.getElementById("notice").style.display="block";});
+const SUPABASE_URL = "https://jbpsorqowfrcsyjrhffs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_BI44ZDsPz6yCPIYWoTNRrA_uJXyPpst";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const backdrop=document.getElementById("authBackdrop");
 const loginTab=document.getElementById("loginTab");
 const registerTab=document.getElementById("registerTab");
@@ -122,7 +132,18 @@ const submit=document.getElementById("authSubmit");
 const title=document.getElementById("authTitle");
 const subtitle=document.getElementById("authSubtitle");
 const message=document.getElementById("authMessage");
+const authForm=document.getElementById("authForm");
+const accountPanel=document.getElementById("accountPanel");
+const authNote=document.getElementById("authNote");
 let mode="login";
+let currentUser=null;
+
+function showMessage(text,isError=false){
+ message.textContent=text;
+ message.style.background=isError?"#402326":"#29233e";
+ message.style.color=isError?"#ffc4c4":"#c8bdff";
+ message.classList.add("show");
+}
 function setMode(next){
  mode=next;
  const registering=mode==="register";
@@ -137,18 +158,118 @@ function setMode(next){
  title.textContent=registering?"Konto erstellen":"Willkommen zurück";
  subtitle.textContent=registering?"Erstelle dein kostenloses GameIdea-Konto.":"Melde dich mit deinem Konto an.";
  message.classList.remove("show");
+ authForm.hidden=false;
+ accountPanel.hidden=true;
+ authNote.hidden=false;
 }
-document.getElementById("profileButton").addEventListener("click",()=>{backdrop.classList.add("open");setMode("login");loginTab.focus();});
+function showAccount(user){
+ currentUser=user;
+ authForm.hidden=true;
+ loginTab.parentElement.hidden=true;
+ accountPanel.hidden=false;
+ authNote.hidden=true;
+ title.textContent="Dein GameIdea-Konto";
+ subtitle.textContent=user.email||"Du bist angemeldet.";
+ document.getElementById("accountStatus").textContent="Angemeldet als "+(user.email||"GameIdea-Nutzer");
+ document.getElementById("profileButton").title="Mein Konto";
+ loadMyIdeas();
+}
+async function loadMyIdeas(){
+ const list=document.getElementById("myIdeas");
+ list.textContent="Lade deine Einsendungen …";
+ const {data,error}=await supabase.from("ideas").select("id,title,genre,description,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){list.textContent="Deine Einsendungen konnten nicht geladen werden: "+error.message;return;}
+ if(!data.length){list.textContent="Du hast noch keine Spielideen eingereicht.";return;}
+ list.replaceChildren();
+ data.forEach(idea=>{
+  const item=document.createElement("article");
+  item.style.cssText="padding:13px 0;border-top:1px solid #303545";
+  const heading=document.createElement("strong"); heading.textContent=idea.title;
+  const meta=document.createElement("div"); meta.style.cssText="color:#9282ff;font-size:12px;margin:4px 0"; meta.textContent=idea.genre+" · "+new Date(idea.created_at).toLocaleDateString("de-DE");
+  const desc=document.createElement("p"); desc.style.cssText="margin:6px 0;color:#aaa;white-space:pre-wrap"; desc.textContent=idea.description;
+  item.append(heading,meta,desc); list.append(item);
+ });
+}
+document.getElementById("profileButton").addEventListener("click",async()=>{
+ backdrop.classList.add("open");
+ const {data:{user}}=await supabase.auth.getUser();
+ if(user){showAccount(user);}else{loginTab.parentElement.hidden=false;setMode("login");loginTab.focus();}
+});
 document.getElementById("closeAuth").addEventListener("click",()=>backdrop.classList.remove("open"));
 backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.classList.remove("open");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")backdrop.classList.remove("open");});
-loginTab.addEventListener("click",()=>setMode("login"));
-registerTab.addEventListener("click",()=>setMode("register"));
-document.getElementById("authForm").addEventListener("submit",e=>{
+loginTab.addEventListener("click",()=>{loginTab.parentElement.hidden=false;setMode("login");});
+registerTab.addEventListener("click",()=>{loginTab.parentElement.hidden=false;setMode("register");});
+
+authForm.addEventListener("submit",async e=>{
  e.preventDefault();
- message.textContent="Die Anmeldung ist noch nicht aktiviert. Dafür muss zuerst ein sicherer Authentifizierungsdienst verbunden werden. Deine Eingaben wurden nicht gespeichert oder übertragen.";
- message.classList.add("show");
+ submit.disabled=true;
+ submit.textContent="Einen Moment …";
+ try{
+  const email=document.getElementById("accountEmail").value.trim();
+  const pass=password.value;
+  if(mode==="register"){
+   const displayName=document.getElementById("accountName").value.trim();
+   const {data,error}=await supabase.auth.signUp({
+    email,password:pass,
+    options:{data:{display_name:displayName},emailRedirectTo:window.location.href.split("#")[0]}
+   });
+   if(error) throw error;
+   if(data.session&&data.user){showAccount(data.user);showMessage("Dein Konto wurde erstellt. Willkommen bei GameIdea!");}
+   else{showMessage("Fast geschafft! Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach. Danach kannst du dich anmelden.");}
+  }else{
+   const {data,error}=await supabase.auth.signInWithPassword({email,password:pass});
+   if(error) throw error;
+   showAccount(data.user);
+  }
+ }catch(err){showMessage(err.message||"Es ist ein Fehler aufgetreten.",true);}
+ finally{submit.disabled=false;submit.textContent=mode==="register"?"Konto erstellen":"Anmelden";}
 });
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+ const {error}=await supabase.auth.signOut();
+ if(error){document.getElementById("accountStatus").textContent=error.message;return;}
+ currentUser=null;
+ loginTab.parentElement.hidden=false;
+ setMode("login");
+});
+supabase.auth.onAuthStateChange((_event,session)=>{
+ if(session?.user) currentUser=session.user;
+ else currentUser=null;
+});
+
+document.getElementById("ideaForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user){
+  backdrop.classList.add("open");loginTab.parentElement.hidden=false;setMode("login");
+  showMessage("Bitte melde dich zuerst an, damit wir deine Spielidee deinem Konto zuordnen können.",true);
+  return;
+ }
+ const button=this.querySelector('button[type="submit"]');
+ button.disabled=true;button.textContent="Wird übermittelt …";
+ const payload={
+  user_id:user.id,
+  title:document.getElementById("title").value.trim(),
+  genre:document.getElementById("genre").value,
+  description:document.getElementById("description").value.trim(),
+  email:user.email||null
+ };
+ const {error}=await supabase.from("ideas").insert(payload);
+ button.disabled=false;button.textContent="Spielidee einreichen →";
+ const notice=document.getElementById("notice");
+ notice.style.display="block";
+ if(error){
+  notice.textContent="Deine Spielidee konnte nicht gespeichert werden: "+error.message;
+ }else{
+  notice.textContent="Danke! Deine Spielidee wurde sicher übermittelt und deinem Konto zugeordnet.";
+  this.reset();
+  if(currentUser) loadMyIdeas();
+ }
+});
+(async()=>{
+ const {data:{user}}=await supabase.auth.getUser();
+ if(user) currentUser=user;
+})();
 </script>
 </body>
 </html>
