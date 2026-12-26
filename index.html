@@ -346,10 +346,12 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
  loginTab.parentElement.hidden=false;
  setMode("login");
 });
-supabase.auth.onAuthStateChange((_event,session)=>{
- if(session?.user) currentUser=session.user;
- else currentUser=null;
-});
+supabaseReady.then(()=>{
+ supabase.auth.onAuthStateChange((_event,session)=>{
+  if(session?.user) currentUser=session.user;
+  else currentUser=null;
+ });
+}).catch(err=>console.error("GameIdea Auth konnte nicht gestartet werden:",err));
 
 document.getElementById("ideaForm").addEventListener("submit",async function(e){
  e.preventDefault();
