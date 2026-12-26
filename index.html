@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GameIdea – Deine Spielidee zählt</title>
+<title data-i18n="GameIdea – Deine Spielidee zählt">GameIdea – Deine Spielidee zählt</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#0b0d12;color:#f5f5f5}
@@ -16,9 +16,15 @@ nav a{color:#aaa;text-decoration:none;font-size:14px}
 .profile-button[hidden]{display:none}
 @media(max-width:500px){.header-actions{flex-wrap:wrap;justify-content:flex-end}}
 .profile-button svg{width:21px;height:21px}
+.language-control{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:43px;padding:0 10px;margin:0;border:1px solid #373249;border-radius:12px;background:#191626;color:#c9c0ff;cursor:pointer;font-size:12px;font-weight:600;flex-shrink:0}
+.language-control svg{width:21px;height:21px;flex-shrink:0}
+.language-control select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
+.language-control:focus-within,.language-control:hover{border-color:#9282ff;background:#29233e}
+@media(max-width:500px){.header-actions{gap:8px;flex-wrap:wrap}.language-control{padding:0 8px}header{gap:10px}}
 .hero{text-align:center;padding:85px 20px 65px;background:radial-gradient(ellipse at top,#252044,#0b0d12 70%)}
 .hero h1{font-size:clamp(36px,7vw,65px);margin:0 0 20px}
 .hero h1 span{color:#9b8cff}
+.hero h1 .hero-first{color:inherit}
 .hero p{color:#aaa;line-height:1.7;max-width:550px;margin:auto}
 .container{max-width:760px;margin:0 auto;padding:35px 20px 80px}
 .card{background:#141720;border:1px solid #292e3b;border-radius:17px;padding:27px}
@@ -70,35 +76,40 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 <header>
  <div class="logo">GameIdea.</div>
  <div class="header-actions">
-  <nav><a href="#einreichen">Idee einreichen</a></nav>
-  <button class="profile-button" id="headerAdminButton" type="button" hidden>Adminbereich</button>
-  <button class="profile-button" id="profileButton" type="button" aria-label="Anmelden oder registrieren" title="Konto" onclick="return window.openGameIdeaAuth(event)">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg><span id="profileButtonLabel">Anmelden</span>
+  <nav><a href="#einreichen" data-i18n="Idee einreichen">Idee einreichen</a></nav>
+  <label class="language-control" title="Sprache auswählen" data-i18n-title="Sprache auswählen">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/></svg>
+   <span id="languageCode" aria-hidden="true">DE</span>
+   <select id="languageSelect" aria-label="Sprache auswählen" data-i18n-aria-label="Sprache auswählen"><option value="en" lang="en">English</option><option value="de" lang="de" selected>Deutsch</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select>
+  </label>
+  <button class="profile-button" id="headerAdminButton" type="button" hidden data-i18n="Adminbereich">Adminbereich</button>
+  <button class="profile-button" id="profileButton" type="button" aria-label="Anmelden oder registrieren" title="Konto" onclick="return window.openGameIdeaAuth(event)" data-i18n-aria-label="Anmelden oder registrieren" data-i18n-title="Konto">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg><span id="profileButtonLabel" data-i18n="Anmelden">Anmelden</span>
   </button>
  </div>
 </header>
 
 <section class="hero">
- <h1>Deine Idee.<br><span>Dein Spiel.</span></h1>
- <p>Du hast eine Idee für ein Videospiel? Teile dein Konzept mit uns. Vielleicht steckt in deiner Idee das nächste große Spiel.</p>
+ <h1><span class="hero-first" data-i18n="Deine Idee.">Deine Idee.</span><br><span data-i18n="Dein Spiel.">Dein Spiel.</span></h1>
+ <p data-i18n="Du hast eine Idee für ein Videospiel? Teile dein Konzept mit uns. Vielleicht steckt in deiner Idee das nächste große Spiel.">Du hast eine Idee für ein Videospiel? Teile dein Konzept mit uns. Vielleicht steckt in deiner Idee das nächste große Spiel.</p>
 </section>
 
 <main class="container" id="einreichen">
  <div class="card">
-  <h2>Reiche deine Spielidee ein</h2>
-  <p>Beschreibe deine Idee möglichst ausführlich. Du brauchst kein Konto, um eine Idee einzureichen. Jede Einsendung wird vertraulich behandelt.</p>
+  <h2 data-i18n="Reiche deine Spielidee ein">Reiche deine Spielidee ein</h2>
+  <p data-i18n="Beschreibe deine Idee möglichst ausführlich. Du brauchst kein Konto, um eine Idee einzureichen. Jede Einsendung wird vertraulich behandelt.">Beschreibe deine Idee möglichst ausführlich. Du brauchst kein Konto, um eine Idee einzureichen. Jede Einsendung wird vertraulich behandelt.</p>
   <form id="ideaForm">
-   <label for="ideaUsername" id="ideaNameLabel">Dein Name oder Spitzname (optional)</label>
-   <input id="ideaUsername" maxlength="40" placeholder="Oder anonym einreichen">
-   <label for="title">Titel deiner Spielidee</label>
-   <input id="title" required maxlength="100" placeholder="Wie soll dein Spiel heißen?">
-   <label for="genre">Spielgenre</label>
+   <label for="ideaUsername" id="ideaNameLabel" data-i18n="Dein Name oder Spitzname (optional)">Dein Name oder Spitzname (optional)</label>
+   <input id="ideaUsername" maxlength="40" placeholder="Oder anonym einreichen" data-i18n-placeholder="Oder anonym einreichen">
+   <label for="title" data-i18n="Titel deiner Spielidee">Titel deiner Spielidee</label>
+   <input id="title" required maxlength="100" placeholder="Wie soll dein Spiel heißen?" data-i18n-placeholder="Wie soll dein Spiel heißen?">
+   <label for="genre" data-i18n="Spielgenre">Spielgenre</label>
    <select id="genre" required>
-    <option value="">Genre auswählen</option><option>Action</option><option>Adventure</option><option>RPG</option><option>Simulation</option><option>Strategie</option><option>Horror</option><option>Survival</option><option>Aufbau</option><option>Sonstiges</option>
+    <option value="" data-i18n="Genre auswählen">Genre auswählen</option><option value="Action" data-i18n="Action">Action</option><option value="Adventure" data-i18n="Adventure">Adventure</option><option value="RPG" data-i18n="RPG">RPG</option><option value="Simulation" data-i18n="Simulation">Simulation</option><option value="Strategie" data-i18n="Strategie">Strategie</option><option value="Horror" data-i18n="Horror">Horror</option><option value="Survival" data-i18n="Survival">Survival</option><option value="Aufbau" data-i18n="Aufbau">Aufbau</option><option value="Sonstiges" data-i18n="Sonstiges">Sonstiges</option>
    </select>
-   <label for="description">Beschreibung deiner Idee</label>
-   <textarea id="description" required maxlength="10000" placeholder="Wie funktioniert dein Spiel? Was macht es besonders?"></textarea>
-   <button class="primary" type="submit">Spielidee einreichen →</button>
+   <label for="description" data-i18n="Beschreibung deiner Idee">Beschreibung deiner Idee</label>
+   <textarea id="description" required maxlength="10000" placeholder="Wie funktioniert dein Spiel? Was macht es besonders?" data-i18n-placeholder="Wie funktioniert dein Spiel? Was macht es besonders?"></textarea>
+   <button class="primary" type="submit" data-i18n="Spielidee einreichen →">Spielidee einreichen →</button>
   </form>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -106,49 +117,100 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 
 <div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <section class="auth-modal">
-  <button class="close-modal" id="closeAuth" type="button" aria-label="Schließen">×</button>
-  <h2 id="authTitle">Willkommen bei GameIdea</h2>
-  <p class="auth-subtitle" id="authSubtitle">Melde dich an oder erstelle ein kostenloses Konto.</p>
-  <div class="auth-tabs" role="tablist" aria-label="Kontooption">
-   <button type="button" class="active" id="loginTab" role="tab" aria-selected="true">Anmelden</button>
-   <button type="button" id="registerTab" role="tab" aria-selected="false">Registrieren</button>
+  <button class="close-modal" id="closeAuth" type="button" aria-label="Schließen" data-i18n-aria-label="Schließen">×</button>
+  <h2 id="authTitle" data-i18n="Willkommen bei GameIdea">Willkommen bei GameIdea</h2>
+  <p class="auth-subtitle" id="authSubtitle" data-i18n="Melde dich an oder erstelle ein kostenloses Konto.">Melde dich an oder erstelle ein kostenloses Konto.</p>
+  <div class="auth-tabs" role="tablist" aria-label="Kontooption" data-i18n-aria-label="Kontooption">
+   <button type="button" class="active" id="loginTab" role="tab" aria-selected="true" data-i18n="Anmelden">Anmelden</button>
+   <button type="button" id="registerTab" role="tab" aria-selected="false" data-i18n="Registrieren">Registrieren</button>
   </div>
   <form class="auth-form" id="authForm">
    <div id="nameField" hidden>
-    <label for="accountUsername">Username</label>
-    <input id="accountUsername" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="3–20 Zeichen: Buchstaben, Zahlen, _">
-    <p style="margin:6px 0;color:#888;font-size:12px">Jeder Username kann nur einmal vergeben werden.</p>
+    <label for="accountUsername" data-i18n="Username">Username</label>
+    <input id="accountUsername" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="3–20 Zeichen: Buchstaben, Zahlen, _" data-i18n-placeholder="3–20 Zeichen: Buchstaben, Zahlen, _">
+    <p style="margin:6px 0;color:#888;font-size:12px" data-i18n="Jeder Username kann nur einmal vergeben werden.">Jeder Username kann nur einmal vergeben werden.</p>
    </div>
-   <div id="emailField"><label for="accountEmail">E-Mail-Adresse</label>
-   <input id="accountEmail" type="email" autocomplete="email" required placeholder="name@beispiel.de"></div>
-   <div id="passwordField"><label for="accountPassword" id="passwordLabel">Passwort</label>
-   <input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Mindestens 8 Zeichen"></div>
-   <button class="primary" id="authSubmit" type="submit">Anmelden</button>
-   <button class="auth-link" id="forgotPassword" type="button">Passwort vergessen?</button>
-   <button class="auth-link" id="resendConfirmation" type="button" hidden>Bestätigungsmail erneut senden</button>
+   <div id="emailField"><label for="accountEmail" data-i18n="E-Mail-Adresse">E-Mail-Adresse</label>
+   <input id="accountEmail" type="email" autocomplete="email" required placeholder="name@beispiel.de" data-i18n-placeholder="name@beispiel.de"></div>
+   <div id="passwordField"><label for="accountPassword" id="passwordLabel" data-i18n="Passwort">Passwort</label>
+   <input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Mindestens 8 Zeichen" data-i18n-placeholder="Mindestens 8 Zeichen"></div>
+   <button class="primary" id="authSubmit" type="submit" data-i18n="Anmelden">Anmelden</button>
+   <button class="auth-link" id="forgotPassword" type="button" data-i18n="Passwort vergessen?">Passwort vergessen?</button>
+   <button class="auth-link" id="resendConfirmation" type="button" hidden data-i18n="Bestätigungsmail erneut senden">Bestätigungsmail erneut senden</button>
   </form>
   <div class="auth-message" id="authMessage" role="status"></div>
-  <p class="auth-note" id="authNote">Für Spielideen ist kein Konto notwendig. Die Anmeldung ist vor allem für die Verwaltung gedacht.</p>
+  <p class="auth-note" id="authNote" data-i18n="Für Spielideen ist kein Konto notwendig. Die Anmeldung ist vor allem für die Verwaltung gedacht.">Für Spielideen ist kein Konto notwendig. Die Anmeldung ist vor allem für die Verwaltung gedacht.</p>
   <div id="accountPanel" hidden>
-   <button class="admin-trigger" id="adminButton" type="button">⚙ Adminbereich – alle Spielideen</button>
+   <button class="admin-trigger" id="adminButton" type="button" data-i18n="⚙ Adminbereich – alle Spielideen">⚙ Adminbereich – alle Spielideen</button>
    <section class="admin-panel" id="adminPanel" hidden>
-    <h3 style="margin:0 0 8px">GameIdea – Verwaltung</h3>
-    <p style="margin:0;color:#999;font-size:13px">Alle eingereichten Spielideen. Du kannst filtern, favorisieren, kopieren und löschen.</p>
-    <div class="admin-toolbar"><select id="genreFilter" aria-label="Nach Genre filtern"><option value="">Alle Genres</option></select><select id="sortIdeas" aria-label="Sortierung"><option value="genre">Nach Genre</option><option value="newest">Neueste zuerst</option><option value="favorites">Favoriten zuerst</option></select></div>
-    <div class="admin-status" id="adminStatus">Lade Spielideen …</div>
-    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Favorit</th><th>Titel</th><th>Genre</th><th>Beschreibung</th><th>Eingereicht von</th><th>Datum</th><th>Aktionen</th></tr></thead><tbody id="adminIdeasBody"></tbody></table></div>
+    <h3 style="margin:0 0 8px" data-i18n="GameIdea – Verwaltung">GameIdea – Verwaltung</h3>
+    <p style="margin:0;color:#999;font-size:13px" data-i18n="Alle eingereichten Spielideen. Du kannst filtern, favorisieren, kopieren und löschen.">Alle eingereichten Spielideen. Du kannst filtern, favorisieren, kopieren und löschen.</p>
+    <div class="admin-toolbar"><select id="genreFilter" aria-label="Nach Genre filtern" data-i18n-aria-label="Nach Genre filtern"><option value="" data-i18n="Alle Genres">Alle Genres</option></select><select id="sortIdeas" aria-label="Sortierung" data-i18n-aria-label="Sortierung"><option value="genre" data-i18n="Nach Genre">Nach Genre</option><option value="newest" data-i18n="Neueste zuerst">Neueste zuerst</option><option value="favorites" data-i18n="Favoriten zuerst">Favoriten zuerst</option></select></div>
+    <div class="admin-status" id="adminStatus" data-i18n="Lade Spielideen …">Lade Spielideen …</div>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th data-i18n="Favorit">Favorit</th><th data-i18n="Titel">Titel</th><th data-i18n="Genre">Genre</th><th data-i18n="Beschreibung">Beschreibung</th><th data-i18n="Eingereicht von">Eingereicht von</th><th data-i18n="Datum">Datum</th><th data-i18n="Aktionen">Aktionen</th></tr></thead><tbody id="adminIdeasBody"></tbody></table></div>
    </section>
    <div class="auth-message show" id="accountStatus"></div>
-   <h3 style="margin:22px 0 10px">Meine Spielideen</h3>
-   <div id="myIdeas" style="color:#aaa;font-size:14px;line-height:1.6">Lade deine Einsendungen …</div>
-   <button class="primary" id="logoutButton" type="button">Abmelden</button>
+   <h3 style="margin:22px 0 10px" data-i18n="Meine Spielideen">Meine Spielideen</h3>
+   <div id="myIdeas" style="color:#aaa;font-size:14px;line-height:1.6" data-i18n="Lade deine Einsendungen …">Lade deine Einsendungen …</div>
+   <button class="primary" id="logoutButton" type="button" data-i18n="Abmelden">Abmelden</button>
   </div>
  </section>
 </div>
 
-<footer>GameIdea. – Jede große Idee beginnt irgendwo.</footer>
+<footer data-i18n="GameIdea. – Jede große Idee beginnt irgendwo.">GameIdea. – Jede große Idee beginnt irgendwo.</footer>
 <script>
 (() => {
+
+// Stable German data values are translated only for display.
+const translations = {"GameIdea – Deine Spielidee zählt":{"en":"GameIdea – Your game idea matters","es":"GameIdea – Tu idea de videojuego cuenta","fr":"GameIdea – Ton idée de jeu compte"},"Idee einreichen":{"en":"Submit an idea","es":"Enviar una idea","fr":"Proposer une idée"},"Adminbereich":{"en":"Admin area","es":"Área de administración","fr":"Espace admin"},"Konto":{"en":"Account","es":"Cuenta","fr":"Compte"},"Anmelden oder registrieren":{"en":"Log in or sign up","es":"Iniciar sesión o registrarse","fr":"Se connecter ou s’inscrire"},"Anmelden":{"en":"Log in","es":"Iniciar sesión","fr":"Se connecter"},"Abmelden":{"en":"Log out","es":"Cerrar sesión","fr":"Se déconnecter"},"Deine Idee.":{"en":"Your idea.","es":"Tu idea.","fr":"Ton idée."},"Dein Spiel.":{"en":"Your game.","es":"Tu juego.","fr":"Ton jeu."},"Du hast eine Idee für ein Videospiel? Teile dein Konzept mit uns. Vielleicht steckt in deiner Idee das nächste große Spiel.":{"en":"Got an idea for a video game? Share your concept with us. Your idea could be the next great game.","es":"¿Tienes una idea para un videojuego? Comparte tu concepto con nosotros. Tu idea podría convertirse en el próximo gran juego.","fr":"Tu as une idée de jeu vidéo ? Partage ton concept avec nous. Ton idée pourrait devenir le prochain grand jeu."},"Reiche deine Spielidee ein":{"en":"Submit your game idea","es":"Envía tu idea de videojuego","fr":"Propose ton idée de jeu"},"Beschreibe deine Idee möglichst ausführlich. Du brauchst kein Konto, um eine Idee einzureichen. Jede Einsendung wird vertraulich behandelt.":{"en":"Describe your idea in as much detail as possible. You don't need an account to submit an idea. Every submission is treated confidentially.","es":"Describe tu idea con el mayor detalle posible. No necesitas una cuenta para enviarla. Todas las propuestas se tratan de forma confidencial.","fr":"Décris ton idée le plus précisément possible. Tu n’as pas besoin de compte pour la proposer. Chaque proposition est traitée de manière confidentielle."},"Dein Name oder Spitzname (optional)":{"en":"Your name or nickname (optional)","es":"Tu nombre o apodo (opcional)","fr":"Ton nom ou pseudo (facultatif)"},"Oder anonym einreichen":{"en":"Or submit anonymously","es":"O envía de forma anónima","fr":"Ou propose anonymement"},"Titel deiner Spielidee":{"en":"Title of your game idea","es":"Título de tu idea de videojuego","fr":"Titre de ton idée de jeu"},"Wie soll dein Spiel heißen?":{"en":"What will your game be called?","es":"¿Cómo se llamará tu juego?","fr":"Comment s’appellera ton jeu ?"},"Spielgenre":{"en":"Game genre","es":"Género del juego","fr":"Genre du jeu"},"Genre auswählen":{"en":"Select a genre","es":"Selecciona un género","fr":"Choisis un genre"},"Action":{"en":"Action","es":"Acción","fr":"Action"},"Adventure":{"en":"Adventure","es":"Aventura","fr":"Aventure"},"RPG":{"en":"RPG","es":"Rol (RPG)","fr":"Jeu de rôle (RPG)"},"Simulation":{"en":"Simulation","es":"Simulación","fr":"Simulation"},"Strategie":{"en":"Strategy","es":"Estrategia","fr":"Stratégie"},"Horror":{"en":"Horror","es":"Terror","fr":"Horreur"},"Survival":{"en":"Survival","es":"Supervivencia","fr":"Survie"},"Aufbau":{"en":"Building","es":"Construcción","fr":"Construction"},"Sonstiges":{"en":"Other","es":"Otros","fr":"Autre"},"Beschreibung deiner Idee":{"en":"Describe your idea","es":"Descripción de tu idea","fr":"Description de ton idée"},"Wie funktioniert dein Spiel? Was macht es besonders?":{"en":"How does your game work? What makes it special?","es":"¿Cómo funciona tu juego? ¿Qué lo hace especial?","fr":"Comment fonctionne ton jeu ? Qu’est-ce qui le rend unique ?"},"Spielidee einreichen →":{"en":"Submit game idea →","es":"Enviar idea de juego →","fr":"Proposer l’idée de jeu →"},"Schließen":{"en":"Close","es":"Cerrar","fr":"Fermer"},"Willkommen bei GameIdea":{"en":"Welcome to GameIdea","es":"Te damos la bienvenida a GameIdea","fr":"Bienvenue sur GameIdea"},"Melde dich an oder erstelle ein kostenloses Konto.":{"en":"Log in or create a free account.","es":"Inicia sesión o crea una cuenta gratuita.","fr":"Connecte-toi ou crée un compte gratuit."},"Kontooption":{"en":"Account options","es":"Opciones de cuenta","fr":"Options du compte"},"Registrieren":{"en":"Sign up","es":"Registrarse","fr":"S’inscrire"},"Username":{"en":"Username","es":"Nombre de usuario","fr":"Nom d’utilisateur"},"3–20 Zeichen: Buchstaben, Zahlen, _":{"en":"3–20 characters: letters, numbers, _","es":"3–20 caracteres: letras, números, _","fr":"3 à 20 caractères : lettres, chiffres, _"},"Jeder Username kann nur einmal vergeben werden.":{"en":"Each username must be unique.","es":"Cada nombre de usuario debe ser único.","fr":"Chaque nom d’utilisateur doit être unique."},"E-Mail-Adresse":{"en":"Email address","es":"Correo electrónico","fr":"Adresse e-mail"},"name@beispiel.de":{"en":"name@example.com","es":"nombre@ejemplo.com","fr":"nom@exemple.fr"},"Passwort":{"en":"Password","es":"Contraseña","fr":"Mot de passe"},"Mindestens 8 Zeichen":{"en":"At least 8 characters","es":"Al menos 8 caracteres","fr":"Au moins 8 caractères"},"Passwort vergessen?":{"en":"Forgot password?","es":"¿Olvidaste tu contraseña?","fr":"Mot de passe oublié ?"},"Bestätigungsmail erneut senden":{"en":"Resend confirmation email","es":"Reenviar correo de confirmación","fr":"Renvoyer l’e-mail de confirmation"},"Für Spielideen ist kein Konto notwendig. Die Anmeldung ist vor allem für die Verwaltung gedacht.":{"en":"No account is needed to submit ideas. Login is primarily intended for administration.","es":"No necesitas una cuenta para enviar ideas. El inicio de sesión está pensado principalmente para la administración.","fr":"Aucun compte n’est nécessaire pour proposer des idées. La connexion est surtout destinée à l’administration."},"⚙ Adminbereich – alle Spielideen":{"en":"⚙ Admin area – all game ideas","es":"⚙ Administración – todas las ideas","fr":"⚙ Espace admin – toutes les idées"},"GameIdea – Verwaltung":{"en":"GameIdea – Administration","es":"GameIdea – Administración","fr":"GameIdea – Administration"},"Alle eingereichten Spielideen. Du kannst filtern, favorisieren, kopieren und löschen.":{"en":"All submitted game ideas. You can filter, favorite, copy and delete them.","es":"Todas las ideas enviadas. Puedes filtrar, marcar como favoritas, copiar y eliminar.","fr":"Toutes les idées proposées. Tu peux filtrer, ajouter aux favoris, copier et supprimer."},"Nach Genre filtern":{"en":"Filter by genre","es":"Filtrar por género","fr":"Filtrer par genre"},"Alle Genres":{"en":"All genres","es":"Todos los géneros","fr":"Tous les genres"},"Sortierung":{"en":"Sort order","es":"Orden","fr":"Tri"},"Nach Genre":{"en":"By genre","es":"Por género","fr":"Par genre"},"Neueste zuerst":{"en":"Newest first","es":"Más recientes primero","fr":"Les plus récentes d’abord"},"Favoriten zuerst":{"en":"Favorites first","es":"Favoritas primero","fr":"Favoris d’abord"},"Lade Spielideen …":{"en":"Loading game ideas …","es":"Cargando ideas …","fr":"Chargement des idées…"},"Favorit":{"en":"Favorite","es":"Favorito","fr":"Favori"},"Titel":{"en":"Title","es":"Título","fr":"Titre"},"Genre":{"en":"Genre","es":"Género","fr":"Genre"},"Beschreibung":{"en":"Description","es":"Descripción","fr":"Description"},"Eingereicht von":{"en":"Submitted by","es":"Enviado por","fr":"Proposé par"},"Datum":{"en":"Date","es":"Fecha","fr":"Date"},"Aktionen":{"en":"Actions","es":"Acciones","fr":"Actions"},"Meine Spielideen":{"en":"My game ideas","es":"Mis ideas de juego","fr":"Mes idées de jeu"},"Lade deine Einsendungen …":{"en":"Loading your submissions …","es":"Cargando tus propuestas …","fr":"Chargement de tes propositions…"},"GameIdea. – Jede große Idee beginnt irgendwo.":{"en":"GameIdea. – Every great idea starts somewhere.","es":"GameIdea. – Toda gran idea empieza en algún lugar.","fr":"GameIdea. – Toute grande idée commence quelque part."},"Neues Passwort":{"en":"New password","es":"Nueva contraseña","fr":"Nouveau mot de passe"},"Konto erstellen":{"en":"Create account","es":"Crear cuenta","fr":"Créer un compte"},"Link anfordern":{"en":"Request link","es":"Solicitar enlace","fr":"Demander un lien"},"Passwort speichern":{"en":"Save password","es":"Guardar contraseña","fr":"Enregistrer le mot de passe"},"Passwort zurücksetzen":{"en":"Reset password","es":"Restablecer contraseña","fr":"Réinitialiser le mot de passe"},"Neues Passwort festlegen":{"en":"Set a new password","es":"Establecer una nueva contraseña","fr":"Choisir un nouveau mot de passe"},"Willkommen zurück":{"en":"Welcome back","es":"Te damos la bienvenida de nuevo","fr":"Bon retour"},"Erstelle dein kostenloses GameIdea-Konto.":{"en":"Create your free GameIdea account.","es":"Crea tu cuenta gratuita de GameIdea.","fr":"Crée ton compte GameIdea gratuit."},"Gib deine E-Mail-Adresse ein, um einen Link anzufordern.":{"en":"Enter your email address to request a link.","es":"Introduce tu correo electrónico para solicitar un enlace.","fr":"Saisis ton adresse e-mail pour demander un lien."},"Wähle ein neues Passwort mit mindestens 8 Zeichen.":{"en":"Choose a new password with at least 8 characters.","es":"Elige una nueva contraseña de al menos 8 caracteres.","fr":"Choisis un nouveau mot de passe d’au moins 8 caractères."},"Melde dich mit deinem Konto an.":{"en":"Log in to your account.","es":"Inicia sesión en tu cuenta.","fr":"Connecte-toi à ton compte."},"Dein GameIdea-Konto":{"en":"Your GameIdea account","es":"Tu cuenta de GameIdea","fr":"Ton compte GameIdea"},"Angemeldet als GameIdea-Nutzer":{"en":"Logged in as a GameIdea user","es":"Sesión iniciada como usuario de GameIdea","fr":"Connecté en tant qu’utilisateur de GameIdea"},"Angemeldet":{"en":"Logged in","es":"Sesión iniciada","fr":"Connecté"},"Dein Username":{"en":"Your username","es":"Tu nombre de usuario","fr":"Ton nom d’utilisateur"},"Username konnte nicht geladen werden":{"en":"Could not load username","es":"No se pudo cargar el nombre de usuario","fr":"Impossible de charger le nom d’utilisateur"},"Lade alle Spielideen …":{"en":"Loading all game ideas …","es":"Cargando todas las ideas …","fr":"Chargement de toutes les idées…"},"Fehler beim Laden: {0}":{"en":"Loading failed: {0}","es":"Error al cargar: {0}","fr":"Erreur de chargement : {0}"},"Gast":{"en":"Guest","es":"Invitado","fr":"Invité"},"Anonymer Gast":{"en":"Anonymous guest","es":"Invitado anónimo","fr":"Invité anonyme"},"Ohne Genre":{"en":"No genre","es":"Sin género","fr":"Sans genre"},"Ohne Titel":{"en":"Untitled","es":"Sin título","fr":"Sans titre"},"Unbekannt":{"en":"Unknown","es":"Desconocido","fr":"Inconnu"},"{0} von {1} Spielideen":{"en":"{0} of {1} game ideas","es":"{0} de {1} ideas de juego","fr":"{0} sur {1} idées de jeu"},"Keine Spielideen in dieser Auswahl.":{"en":"No game ideas in this selection.","es":"No hay ideas en esta selección.","fr":"Aucune idée dans cette sélection."},"Favorit umschalten":{"en":"Toggle favorite","es":"Marcar o desmarcar favorita","fr":"Ajouter ou retirer des favoris"},"Kopieren":{"en":"Copy","es":"Copiar","fr":"Copier"},"Löschen":{"en":"Delete","es":"Eliminar","fr":"Supprimer"},"Favorit konnte nicht geändert werden: {0}":{"en":"Could not update favorite: {0}","es":"No se pudo cambiar el favorito: {0}","fr":"Impossible de modifier le favori : {0}"},"Spielidee „{0}“ wirklich dauerhaft löschen?":{"en":"Permanently delete the game idea “{0}”?","es":"¿Eliminar definitivamente la idea «{0}»?","fr":"Supprimer définitivement l’idée « {0} » ?"},"Löschen fehlgeschlagen: {0}":{"en":"Deletion failed: {0}","es":"Error al eliminar: {0}","fr":"Échec de la suppression : {0}"},"Spielidee wurde kopiert.":{"en":"Game idea copied.","es":"Idea copiada.","fr":"Idée copiée."},"Kopieren wurde vom Browser blockiert.":{"en":"Copying was blocked by the browser.","es":"El navegador bloqueó la copia.","fr":"Le navigateur a bloqué la copie."},"Deine Einsendungen konnten nicht geladen werden: {0}":{"en":"Could not load your submissions: {0}","es":"No se pudieron cargar tus propuestas: {0}","fr":"Impossible de charger tes propositions : {0}"},"Du hast noch keine Spielideen eingereicht.":{"en":"You have not submitted any game ideas yet.","es":"Todavía no has enviado ninguna idea.","fr":"Tu n’as pas encore proposé d’idée."},"Abmelden fehlgeschlagen.":{"en":"Logout failed.","es":"Error al cerrar sesión.","fr":"Échec de la déconnexion."},"Wenn für diese Adresse eine Bestätigung aussteht, wurde eine neue Mail angefordert. Bitte prüfe auch den Spam-Ordner.":{"en":"If confirmation is pending for this address, a new email has been requested. Please also check your spam folder.","es":"Si hay una confirmación pendiente para esta dirección, se ha solicitado un nuevo correo. Revisa también la carpeta de spam.","fr":"Si une confirmation est en attente pour cette adresse, un nouvel e-mail a été demandé. Vérifie aussi les courriers indésirables."},"Bestätigungsmail konnte nicht angefordert werden: {0}":{"en":"Could not request confirmation email: {0}","es":"No se pudo solicitar el correo de confirmación: {0}","fr":"Impossible de demander l’e-mail de confirmation : {0}"},"Einen Moment …":{"en":"One moment …","es":"Un momento …","fr":"Un instant…"},"Wenn ein Konto zu dieser Adresse besteht, wurde ein Link zum Zurücksetzen angefordert. Prüfe auch den Spam-Ordner.":{"en":"If an account exists for this address, a reset link has been requested. Check your spam folder too.","es":"Si existe una cuenta con esta dirección, se ha solicitado un enlace de restablecimiento. Revisa también la carpeta de spam.","fr":"Si un compte existe pour cette adresse, un lien de réinitialisation a été demandé. Vérifie aussi les courriers indésirables."},"Bitte fordere einen neuen Link zum Zurücksetzen an.":{"en":"Please request a new reset link.","es":"Solicita un nuevo enlace de restablecimiento.","fr":"Demande un nouveau lien de réinitialisation."},"Dein Passwort wurde geändert.":{"en":"Your password has been changed.","es":"Tu contraseña ha cambiado.","fr":"Ton mot de passe a été modifié."},"Der Username muss 3–20 Zeichen lang sein und darf nur Buchstaben, Zahlen und Unterstriche enthalten.":{"en":"Your username must be 3–20 characters and contain only letters, numbers and underscores.","es":"El nombre de usuario debe tener entre 3 y 20 caracteres y solo letras, números y guiones bajos.","fr":"Le nom d’utilisateur doit comporter 3 à 20 caractères : lettres, chiffres et tirets bas uniquement."},"Dieser Username ist bereits vergeben. Bitte wähle einen anderen.":{"en":"This username is already taken. Please choose another one.","es":"Este nombre de usuario ya está en uso. Elige otro.","fr":"Ce nom d’utilisateur est déjà pris. Choisis-en un autre."},"Dein Konto wurde erstellt. Willkommen bei GameIdea!":{"en":"Your account has been created. Welcome to GameIdea!","es":"Tu cuenta se ha creado. ¡Te damos la bienvenida a GameIdea!","fr":"Ton compte a été créé. Bienvenue sur GameIdea !"},"Wenn deine Registrierung neu ist, wurde eine Bestätigungsmail angefordert. Prüfe auch den Spam-Ordner. Falls du bereits ein Konto hast, melde dich an oder nutze „Passwort vergessen?“":{"en":"If your registration is new, a confirmation email has been requested. Check your spam folder too. If you already have an account, log in or use “Forgot password?”","es":"Si tu registro es nuevo, se ha solicitado un correo de confirmación. Revisa también la carpeta de spam. Si ya tienes una cuenta, inicia sesión o usa «¿Olvidaste tu contraseña?»","fr":"Si ton inscription est nouvelle, un e-mail de confirmation a été demandé. Vérifie aussi les courriers indésirables. Si tu as déjà un compte, connecte-toi ou utilise « Mot de passe oublié ? »"},"Es ist ein Fehler aufgetreten.":{"en":"An error occurred.","es":"Se ha producido un error.","fr":"Une erreur s’est produite."},"Wird übermittelt …":{"en":"Submitting …","es":"Enviando …","fr":"Envoi en cours…"},"Bitte fülle Titel, Genre und Beschreibung vollständig aus.":{"en":"Please fill in the title, genre and description.","es":"Completa el título, el género y la descripción.","fr":"Renseigne le titre, le genre et la description."},"Danke! Deine Spielidee wurde erfolgreich gespeichert.":{"en":"Thank you! Your game idea has been saved successfully.","es":"¡Gracias! Tu idea se ha guardado correctamente.","fr":"Merci ! Ton idée a bien été enregistrée."},"Deine Spielidee konnte nicht gespeichert werden: {0}":{"en":"Your game idea could not be saved: {0}","es":"No se pudo guardar tu idea: {0}","fr":"Ton idée n’a pas pu être enregistrée : {0}"},"Unbekannter Fehler":{"en":"Unknown error","es":"Error desconocido","fr":"Erreur inconnue"},"Supabase-Bibliothek konnte nicht geladen werden.":{"en":"Could not load the Supabase library.","es":"No se pudo cargar la biblioteca de Supabase.","fr":"Impossible de charger la bibliothèque Supabase."},"Die Verbindungskomponente konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und lade die Seite neu.":{"en":"Could not load the connection component. Check your internet connection and reload the page.","es":"No se pudo cargar el componente de conexión. Comprueba tu conexión a Internet y recarga la página.","fr":"Impossible de charger le composant de connexion. Vérifie ta connexion internet et recharge la page."},"Sprache auswählen":{"en":"Choose language","es":"Elegir idioma","fr":"Choisir la langue"},"Invalid login credentials":{"en":"Invalid email or password.","es":"Correo electrónico o contraseña incorrectos.","fr":"Adresse e-mail ou mot de passe incorrect."},"Email not confirmed":{"en":"Email not confirmed.","es":"Correo electrónico sin confirmar.","fr":"Adresse e-mail non confirmée."}};
+const locales={de:"de-DE",en:"en-GB",es:"es-ES",fr:"fr-FR"};
+let language="de";
+try { const saved=localStorage.getItem("gameidea-language"); if(Object.hasOwn(locales,saved)) language=saved; } catch(_) {}
+function t(key,...args){
+ key=String(key??"Unbekannter Fehler");
+ const germanErrors={"Invalid login credentials":"E-Mail-Adresse oder Passwort ist falsch.","Email not confirmed":"E-Mail-Adresse noch nicht bestätigt."};
+ const base=language==="de"?(germanErrors[key]??key):(Object.hasOwn(translations,key)?translations[key][language]:key);
+ return base.replace(/\{(\d+)\}/g,(_,n)=>String(args[n]??""));
+}
+function say(el,key,...args){
+ key=String(key??"Unbekannter Fehler");
+ el.dataset.i18n=key;
+ el.dataset.i18nArgs=JSON.stringify(args);
+ el.textContent=t(key,...args);
+}
+function localizedAttr(el,attr,key){
+ el.setAttribute("data-i18n-"+attr,key);
+ el.setAttribute(attr,t(key));
+}
+function genreLabel(value){return t(value||"Ohne Genre");}
+function applyLocale(){
+ document.documentElement.lang=language;
+ document.title=t("GameIdea – Deine Spielidee zählt");
+ document.getElementById("languageSelect").value=language;
+ document.getElementById("languageCode").textContent=language.toUpperCase();
+ for(const el of document.querySelectorAll("[data-i18n]")){
+   el.textContent=t(el.dataset.i18n,...JSON.parse(el.dataset.i18nArgs||"[]"));
+ }
+ for(const attr of ["placeholder","aria-label","title"]){
+   for(const el of document.querySelectorAll("[data-i18n-"+attr+"]")){
+     el.setAttribute(attr,t(el.getAttribute("data-i18n-"+attr)));
+   }
+ }
+ for(const el of document.querySelectorAll("[data-local-genre]")){
+   el.textContent=genreLabel(el.dataset.localGenre);
+ }
+ for(const el of document.querySelectorAll("[data-local-date]")){
+   el.textContent=new Date(el.dataset.localDate).toLocaleDateString(locales[language]);
+ }
+}
+document.getElementById("languageSelect").addEventListener("change",e=>{
+ if(!Object.hasOwn(locales,e.target.value)) return;
+ language=e.target.value;
+ try{localStorage.setItem("gameidea-language",language);}catch(_){}
+ applyLocale();
+ if(isGameIdeaAdmin && document.getElementById("adminIdeasBody").children.length) renderAdminIdeas();
+});
+
 const SUPABASE_URL = "https://jbpsorqowfrcsyjrhffs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BI44ZDsPz6yCPIYWoTNRrA_uJXyPpst";
 const AUTH_REDIRECT = "https://goatedgamer123-art.github.io/gameidea-platform/";
@@ -199,8 +261,8 @@ let currentUser=null;
 let isGameIdeaAdmin=false;
 let allAdminIdeas=[];
 
-function showMessage(text,isError=false){
- message.textContent=text;
+function showMessage(text,isError=false,...args){
+ say(message,text,...args);
  message.style.background=isError?"#402326":"#29233e";
  message.style.color=isError?"#ffc4c4":"#c8bdff";
  message.classList.add("show");
@@ -226,12 +288,12 @@ function setMode(next){
  password.required=!resetting;
  password.value="";
  password.autocomplete=registering||recovery?"new-password":"current-password";
- document.getElementById("passwordLabel").textContent=recovery?"Neues Passwort":"Passwort";
+ say(document.getElementById("passwordLabel"),recovery?"Neues Passwort":"Passwort");
  forgotPassword.hidden=mode!=="login";
  resendConfirmation.hidden=mode!=="register";
- submit.textContent=registering?"Konto erstellen":resetting?"Link anfordern":recovery?"Passwort speichern":"Anmelden";
- title.textContent=registering?"Konto erstellen":resetting?"Passwort zurücksetzen":recovery?"Neues Passwort festlegen":"Willkommen zurück";
- subtitle.textContent=registering?"Erstelle dein kostenloses GameIdea-Konto.":resetting?"Gib deine E-Mail-Adresse ein, um einen Link anzufordern.":recovery?"Wähle ein neues Passwort mit mindestens 8 Zeichen.":"Melde dich mit deinem Konto an.";
+ say(submit,registering?"Konto erstellen":resetting?"Link anfordern":recovery?"Passwort speichern":"Anmelden");
+ say(title,registering?"Konto erstellen":resetting?"Passwort zurücksetzen":recovery?"Neues Passwort festlegen":"Willkommen zurück");
+ say(subtitle,registering?"Erstelle dein kostenloses GameIdea-Konto.":resetting?"Gib deine E-Mail-Adresse ein, um einen Link anzufordern.":recovery?"Wähle ein neues Passwort mit mindestens 8 Zeichen.":"Melde dich mit deinem Konto an.");
  message.classList.remove("show");
  authForm.hidden=false;
  accountPanel.hidden=true;
@@ -241,9 +303,9 @@ function showSignedOut(){
  recovering=false;
  setMode("login");
  currentUser=null;
- document.getElementById("profileButton").title="Anmelden";
- document.getElementById("profileButton").setAttribute("aria-label","Anmelden oder registrieren");
- document.getElementById("profileButtonLabel").textContent="Anmelden";
+ localizedAttr(document.getElementById("profileButton"),"title","Anmelden");
+ localizedAttr(document.getElementById("profileButton"),"aria-label","Anmelden oder registrieren");
+ say(document.getElementById("profileButtonLabel"),"Anmelden");
  isGameIdeaAdmin=false;
  document.getElementById("headerAdminButton").hidden=true;
  document.getElementById("adminButton").style.display="none";
@@ -253,14 +315,14 @@ function showSignedOut(){
  const ideaName=document.getElementById("ideaUsername");
  if(ideaName.readOnly) ideaName.value="";
  ideaName.readOnly=false;
- ideaName.placeholder="Oder anonym einreichen";
- document.getElementById("ideaNameLabel").textContent="Dein Name oder Spitzname (optional)";
+ localizedAttr(ideaName,"placeholder","Oder anonym einreichen");
+ say(document.getElementById("ideaNameLabel"),"Dein Name oder Spitzname (optional)");
  loginTab.parentElement.hidden=false;
  accountPanel.hidden=true;
  authForm.hidden=false;
  authNote.hidden=false;
- title.textContent="Willkommen bei GameIdea";
- subtitle.textContent="Melde dich an oder erstelle ein kostenloses Konto.";
+ say(title,"Willkommen bei GameIdea");
+ say(subtitle,"Melde dich an oder erstelle ein kostenloses Konto.");
 }
 function showAccount(user){
  if(recovering) return;
@@ -270,22 +332,22 @@ function showAccount(user){
  loginTab.parentElement.hidden=true;
  accountPanel.hidden=false;
  authNote.hidden=true;
- title.textContent="Dein GameIdea-Konto";
- subtitle.textContent="Angemeldet als GameIdea-Nutzer";
- document.getElementById("accountStatus").textContent="Angemeldet";
+ say(title,"Dein GameIdea-Konto");
+ say(subtitle,"Angemeldet als GameIdea-Nutzer");
+ say(document.getElementById("accountStatus"),"Angemeldet");
  loadMyProfile(user);
- document.getElementById("profileButton").title="Abmelden";
- document.getElementById("profileButton").setAttribute("aria-label","Abmelden");
- document.getElementById("profileButtonLabel").textContent="Abmelden";
+ localizedAttr(document.getElementById("profileButton"),"title","Abmelden");
+ localizedAttr(document.getElementById("profileButton"),"aria-label","Abmelden");
+ say(document.getElementById("profileButtonLabel"),"Abmelden");
  loadMyIdeas();
 }
 async function loadMyProfile(user){
  const field=document.getElementById("ideaUsername");
  field.readOnly=true;
- document.getElementById("ideaNameLabel").textContent="Dein Username";
+ say(document.getElementById("ideaNameLabel"),"Dein Username");
  const {data,error}=await gameIdeaClient.from("profiles").select("username").eq("user_id",user.id).single();
  if(currentUser?.id!==user.id) return;
- if(error){field.value="";field.placeholder="Username konnte nicht geladen werden";return;}
+ if(error){field.value="";localizedAttr(field,"placeholder","Username konnte nicht geladen werden");return;}
  field.value=data.username;
 }
 async function checkAdminAccess(user){
@@ -300,14 +362,14 @@ async function checkAdminAccess(user){
 async function loadAdminIdeas(){
  if(!isGameIdeaAdmin) return;
  const status=document.getElementById("adminStatus"), body=document.getElementById("adminIdeasBody");
- status.textContent="Lade alle Spielideen …";body.replaceChildren();
+ say(status,"Lade alle Spielideen …");body.replaceChildren();
  const {data,error}=await gameIdeaClient.from("ideas").select("id,title,genre,description,created_at,is_favorite,guest_name,profiles(username)").order("genre",{ascending:true}).order("created_at",{ascending:false});
- if(error){status.textContent="Fehler beim Laden: "+error.message;return;}
+ if(error){say(status,"Fehler beim Laden: {0}",t(error.message));return;}
  if(!isGameIdeaAdmin) return;
- allAdminIdeas=(data||[]).map(x=>({...x,username:x.profiles?.username||(x.guest_name?x.guest_name+" (Gast)":"Anonymer Gast")}));
- const genres=[...new Set(allAdminIdeas.map(x=>x.genre||"Ohne Genre"))].sort((a,b)=>a.localeCompare(b,"de"));
+ allAdminIdeas=data||[];
+ const genres=[...new Set(allAdminIdeas.map(x=>x.genre||"Ohne Genre"))].sort((a,b)=>genreLabel(a).localeCompare(genreLabel(b),locales[language]));
  const filter=document.getElementById("genreFilter"),old=filter.value;
- filter.replaceChildren(new Option("Alle Genres",""));genres.forEach(g=>filter.add(new Option(g,g)));
+ const allOption=new Option("","");say(allOption,"Alle Genres");filter.replaceChildren(allOption);genres.forEach(g=>{const option=new Option("",g);say(option,g);filter.add(option);});
  if(genres.includes(old))filter.value=old;
  renderAdminIdeas();
 }
@@ -316,36 +378,36 @@ function renderAdminIdeas(){
  const genre=document.getElementById("genreFilter").value,sort=document.getElementById("sortIdeas").value;
  let rows=allAdminIdeas.filter(x=>!genre||((x.genre||"Ohne Genre")===genre));
  if(sort==="newest")rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- else if(sort==="favorites")rows.sort((a,b)=>Number(b.is_favorite)-Number(a.is_favorite)||String(a.genre).localeCompare(String(b.genre),"de"));
- else rows.sort((a,b)=>String(a.genre).localeCompare(String(b.genre),"de")||String(a.title).localeCompare(String(b.title),"de"));
- document.getElementById("adminStatus").textContent=rows.length+" von "+allAdminIdeas.length+" Spielideen";
- if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="Keine Spielideen in dieser Auswahl.";tr.append(td);body.append(tr);return;}
+ else if(sort==="favorites")rows.sort((a,b)=>Number(b.is_favorite)-Number(a.is_favorite)||genreLabel(a.genre).localeCompare(genreLabel(b.genre),locales[language]));
+ else rows.sort((a,b)=>genreLabel(a.genre).localeCompare(genreLabel(b.genre),locales[language])||String(a.title).localeCompare(String(b.title),locales[language]));
+ say(document.getElementById("adminStatus"),"{0} von {1} Spielideen",rows.length,allAdminIdeas.length);
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;say(td,"Keine Spielideen in dieser Auswahl.");tr.append(td);body.append(tr);return;}
  rows.forEach(idea=>{
   const tr=document.createElement("tr");
   const add=(value,cls)=>{const td=document.createElement("td");if(value instanceof Node)td.append(value);else td.textContent=value;if(cls)td.className=cls;tr.append(td);return td;};
-  const fav=document.createElement("button");fav.className="admin-action";fav.textContent=idea.is_favorite?"★":"☆";fav.title="Favorit umschalten";fav.addEventListener("click",()=>toggleFavorite(idea));add(fav);
-  add(idea.title||"Ohne Titel");add(idea.genre||"Ohne Genre");add(idea.description||"","idea-description");add(idea.username||"Unbekannt");add(new Date(idea.created_at).toLocaleDateString("de-DE"));
+  const fav=document.createElement("button");fav.className="admin-action";fav.textContent=idea.is_favorite?"★":"☆";localizedAttr(fav,"title","Favorit umschalten");fav.addEventListener("click",()=>toggleFavorite(idea));add(fav);
+  add(idea.title||t("Ohne Titel"));add(genreLabel(idea.genre));add(idea.description||"","idea-description");add(idea.profiles?.username||(idea.guest_name?idea.guest_name+" ("+t("Gast")+")":t("Anonymer Gast")));add(new Date(idea.created_at).toLocaleDateString(locales[language]));
   const actions=document.createElement("td"),copy=document.createElement("button"),del=document.createElement("button");
-  copy.className="admin-action";copy.textContent="Kopieren";copy.addEventListener("click",()=>copyIdea(idea));
-  del.className="admin-action danger";del.textContent="Löschen";del.addEventListener("click",()=>deleteIdea(idea));
+  copy.className="admin-action";say(copy,"Kopieren");copy.addEventListener("click",()=>copyIdea(idea));
+  del.className="admin-action danger";say(del,"Löschen");del.addEventListener("click",()=>deleteIdea(idea));
   actions.append(copy,del);tr.append(actions);body.append(tr);
  });
 }
 async function toggleFavorite(idea){
  const {error}=await gameIdeaClient.from("ideas").update({is_favorite:!idea.is_favorite}).eq("id",idea.id);
- if(error){document.getElementById("adminStatus").textContent="Favorit konnte nicht geändert werden: "+error.message;return;}
+ if(error){say(document.getElementById("adminStatus"),"Favorit konnte nicht geändert werden: {0}",t(error.message));return;}
  idea.is_favorite=!idea.is_favorite;renderAdminIdeas();
 }
 async function deleteIdea(idea){
- if(!confirm("Spielidee „"+idea.title+"“ wirklich dauerhaft löschen?"))return;
+ if(!confirm(t("Spielidee „{0}“ wirklich dauerhaft löschen?",idea.title)))return;
  const {error}=await gameIdeaClient.from("ideas").delete().eq("id",idea.id);
- if(error){document.getElementById("adminStatus").textContent="Löschen fehlgeschlagen: "+error.message;return;}
+ if(error){say(document.getElementById("adminStatus"),"Löschen fehlgeschlagen: {0}",t(error.message));return;}
  allAdminIdeas=allAdminIdeas.filter(x=>x.id!==idea.id);renderAdminIdeas();
 }
 async function copyIdea(idea){
- const content="Titel: "+idea.title+"\nGenre: "+idea.genre+"\n\n"+idea.description;
- try{await navigator.clipboard.writeText(content);document.getElementById("adminStatus").textContent="Spielidee wurde kopiert.";}
- catch(e){document.getElementById("adminStatus").textContent="Kopieren wurde vom Browser blockiert.";}
+ const content=t("Titel")+": "+idea.title+"\n"+t("Genre")+": "+genreLabel(idea.genre)+"\n\n"+idea.description;
+ try{await navigator.clipboard.writeText(content);say(document.getElementById("adminStatus"),"Spielidee wurde kopiert.");}
+ catch(e){say(document.getElementById("adminStatus"),"Kopieren wurde vom Browser blockiert.");}
 }
 document.getElementById("headerAdminButton").addEventListener("click",()=>{
  if(!isGameIdeaAdmin||!currentUser) return;
@@ -361,16 +423,16 @@ document.getElementById("genreFilter").addEventListener("change",renderAdminIdea
 document.getElementById("sortIdeas").addEventListener("change",renderAdminIdeas);
 async function loadMyIdeas(){
  const list=document.getElementById("myIdeas");
- list.textContent="Lade deine Einsendungen …";
+ say(list,"Lade deine Einsendungen …");
  const {data,error}=await gameIdeaClient.from("ideas").select("id,title,genre,description,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
- if(error){list.textContent="Deine Einsendungen konnten nicht geladen werden: "+error.message;return;}
- if(!data.length){list.textContent="Du hast noch keine Spielideen eingereicht.";return;}
- list.replaceChildren();
+ if(error){say(list,"Deine Einsendungen konnten nicht geladen werden: {0}",t(error.message));return;}
+ if(!data.length){say(list,"Du hast noch keine Spielideen eingereicht.");return;}
+ list.removeAttribute("data-i18n");list.removeAttribute("data-i18n-args");list.replaceChildren();
  data.forEach(idea=>{
   const item=document.createElement("article");
   item.style.cssText="padding:13px 0;border-top:1px solid #303545";
   const heading=document.createElement("strong"); heading.textContent=idea.title;
-  const meta=document.createElement("div"); meta.style.cssText="color:#9282ff;font-size:12px;margin:4px 0"; meta.textContent=idea.genre+" · "+new Date(idea.created_at).toLocaleDateString("de-DE");
+  const meta=document.createElement("div"); meta.style.cssText="color:#9282ff;font-size:12px;margin:4px 0"; const genreText=document.createElement("span"),dateText=document.createElement("span");genreText.dataset.localGenre=idea.genre||"";genreText.textContent=genreLabel(idea.genre);dateText.dataset.localDate=idea.created_at;dateText.textContent=new Date(idea.created_at).toLocaleDateString(locales[language]);meta.append(genreText," · ",dateText);
   const desc=document.createElement("p"); desc.style.cssText="margin:6px 0;color:#aaa;white-space:pre-wrap"; desc.textContent=idea.description;
   item.append(heading,meta,desc); list.append(item);
  });
@@ -412,7 +474,7 @@ resendConfirmation.addEventListener("click",async()=>{
   const {error}=await gameIdeaClient.auth.resend({type:"signup",email:emailField.value.trim(),options:{emailRedirectTo:AUTH_REDIRECT}});
   if(error) throw error;
   showMessage("Wenn für diese Adresse eine Bestätigung aussteht, wurde eine neue Mail angefordert. Bitte prüfe auch den Spam-Ordner.");
- }catch(err){showMessage("Bestätigungsmail konnte nicht angefordert werden: "+err.message,true);}
+ }catch(err){showMessage("Bestätigungsmail konnte nicht angefordert werden: {0}",true,t(err.message));}
  finally{resendConfirmation.disabled=false;}
 });
 
@@ -420,7 +482,7 @@ authForm.addEventListener("submit",async e=>{
  e.preventDefault();
  try { await supabaseReady; } catch(err) { showMessage(err.message,true); return; }
  submit.disabled=true;
- submit.textContent="Einen Moment …";
+ say(submit,"Einen Moment …");
  try{
   const email=document.getElementById("accountEmail").value.trim();
   const pass=password.value;
@@ -458,7 +520,7 @@ authForm.addEventListener("submit",async e=>{
    showAccount(data.user);
   }
  }catch(err){showMessage(err.message||"Es ist ein Fehler aufgetreten.",true);}
- finally{submit.disabled=false;submit.textContent=mode==="register"?"Konto erstellen":mode==="reset"?"Link anfordern":mode==="recovery"?"Passwort speichern":"Anmelden";}
+ finally{submit.disabled=false;say(submit,mode==="register"?"Konto erstellen":mode==="reset"?"Link anfordern":mode==="recovery"?"Passwort speichern":"Anmelden");}
 });
 document.getElementById("logoutButton").addEventListener("click",async()=>{
  try {
@@ -467,7 +529,7 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
   if(error) throw error;
   showSignedOut();
   backdrop.classList.remove("open");
- } catch(err){document.getElementById("accountStatus").textContent=err.message||"Abmelden fehlgeschlagen.";}
+ } catch(err){say(document.getElementById("accountStatus"),err.message||"Abmelden fehlgeschlagen.");}
 });
 supabaseReady.then(async()=>{
  gameIdeaClient.auth.onAuthStateChange((event,session)=>{
@@ -489,7 +551,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
  const notice=document.getElementById("notice");
  notice.style.display="none";
  button.disabled=true;
- button.textContent="Wird übermittelt …";
+ say(button,"Wird übermittelt …");
  try {
   await supabaseReady;
   const {data:{session},error:authError}=await gameIdeaClient.auth.getSession();
@@ -510,7 +572,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
   const {error}=await gameIdeaClient.from("ideas").insert(payload);
   if(error) throw error;
   notice.style.display="block";
-  notice.textContent="Danke! Deine Spielidee wurde erfolgreich gespeichert.";
+  say(notice,"Danke! Deine Spielidee wurde erfolgreich gespeichert.");
   const ideaName=document.getElementById("ideaUsername");
   const accountName=ideaName.readOnly?ideaName.value:"";
   form.reset();
@@ -519,11 +581,11 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
   if(isGameIdeaAdmin) await loadAdminIdeas();
  } catch(err) {
   notice.style.display="block";
-  notice.textContent="Deine Spielidee konnte nicht gespeichert werden: "+(err.message||"Unbekannter Fehler");
+  say(notice,"Deine Spielidee konnte nicht gespeichert werden: {0}",t(err.message||"Unbekannter Fehler"));
   console.error("GameIdea Einreichung fehlgeschlagen:",err);
  } finally {
   button.disabled=false;
-  button.textContent="Spielidee einreichen →";
+  say(button,"Spielidee einreichen →");
  }
 });
 
@@ -531,6 +593,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
  // Ein zweiter getUser()-Aufruf darf currentUser nicht setzen, ohne auch die Oberfläche
  // über showAccount() zu aktualisieren. Sonst bleibt der Button auf „Anmelden“,
  // behandelt Klicks intern aber bereits als angemeldet.
+applyLocale();
 })();
 </script>
 </body>
