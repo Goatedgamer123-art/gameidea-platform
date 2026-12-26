@@ -357,6 +357,9 @@ authForm.addEventListener("submit",async e=>{
   if(mode==="register"){
    const username=usernameField.value.trim();
    if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) throw new Error("Der Username muss 3–20 Zeichen lang sein und darf nur Buchstaben, Zahlen und Unterstriche enthalten.");
+   const {data:available,error:availabilityError}=await supabase.rpc("is_gameidea_username_available",{candidate:username});
+   if(availabilityError) throw availabilityError;
+   if(available!==true) throw new Error("Dieser Username ist bereits vergeben. Bitte wähle einen anderen.");
    const {data,error}=await supabase.auth.signUp({
     email,password:pass,
     options:{data:{username},emailRedirectTo:window.location.href.split("#")[0]}
