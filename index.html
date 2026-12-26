@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameIdea – Deine Spielidee zählt</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b0d12;
+ color:#f5f5f5;
+}
+header{
+ padding:22px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #252936;
+}
+.logo{font-size:25px;font-weight:bold;color:#8b7cff}
+nav a{color:#aaa;text-decoration:none;margin-left:20px;font-size:14px}
+.hero{
+ text-align:center;
+ padding:85px 20px 65px;
+ background:radial-gradient(ellipse at top,#252044,#0b0d12 70%);
+}
+.hero h1{font-size:clamp(36px,7vw,65px);margin:0 0 20px}
+.hero h1 span{color:#9b8cff}
+.hero p{color:#aaa;line-height:1.7;max-width:550px;margin:auto}
+.container{max-width:760px;margin:0 auto;padding:35px 20px 80px}
+.card{
+ background:#141720;
+ border:1px solid #292e3b;
+ border-radius:17px;
+ padding:27px;
+}
+.card h2{margin-top:0;font-size:24px}
+.card p{color:#999;font-size:14px;line-height:1.6}
+label{display:block;margin:20px 0 9px;font-size:14px}
+input,textarea,select{
+ width:100%;
+ padding:15px;
+ border:1px solid #303545;
+ border-radius:9px;
+ background:#0c0f16;
+ color:white;
+ font-size:16px;
+ outline:none;
+}
+textarea{min-height:145px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:#9282ff}
+button{
+ width:100%;
+ padding:16px;
+ margin-top:23px;
+ border:0;
+ border-radius:10px;
+ background:#8170f5;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{opacity:.8}
+.notice{
+ display:none;
+ margin-top:20px;
+ padding:15px;
+ border-radius:9px;
+ background:#29233e;
+ color:#c8bdff;
+ line-height:1.6;
+ font-size:14px;
+}
+footer{
+ text-align:center;
+ padding:30px;
+ color:#666;
+ border-top:1px solid #252936;
+ font-size:13px;
+}
+@media(max-width:500px){
+ header{padding:20px}
+ nav a{margin-left:10px;font-size:12px}
+ .hero{padding-top:65px}
+ .card{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">GameIdea.</div>
+ <nav><a href="#einreichen">Idee einreichen</a></nav>
+</header>
+
+<section class="hero">
+ <h1>Deine Idee.<br><span>Dein Spiel.</span></h1>
+ <p>
+ Du hast eine Idee für ein Videospiel?
+ Teile dein Konzept mit uns.
+ Vielleicht steckt in deiner Idee
+ das nächste große Spiel.
+ </p>
+</section>
+
+<main class="container" id="einreichen">
+ <div class="card">
+  <h2>Reiche deine Spielidee ein</h2>
+  <p>
+   Beschreibe deine Idee möglichst ausführlich.
+   Jede Einsendung wird vertraulich behandelt.
+  </p>
+
+  <form id="ideaForm">
+   <label for="title">Titel deiner Spielidee</label>
+   <input id="title" required maxlength="100"
+   placeholder="Wie soll dein Spiel heißen?">
+
+   <label for="genre">Spielgenre</label>
+   <select id="genre" required>
+    <option value="">Genre auswählen</option>
+    <option>Action</option>
+    <option>Adventure</option>
+    <option>RPG</option>
+    <option>Simulation</option>
+    <option>Strategie</option>
+    <option>Horror</option>
+    <option>Survival</option>
+    <option>Aufbau</option>
+    <option>Sonstiges</option>
+   </select>
+
+   <label for="description">Beschreibung deiner Idee</label>
+   <textarea id="description" required
+   maxlength="10000"
+   placeholder="Wie funktioniert dein Spiel? Was macht es besonders?"></textarea>
+
+   <label for="email">E-Mail-Adresse (optional)</label>
+   <input id="email" type="email"
+   placeholder="Deine E-Mail-Adresse">
+
+   <button type="submit">Spielidee einreichen →</button>
+  </form>
+
+  <div class="notice" id="notice">
+   Das Einreichungsformular ist vorbereitet.
+   Die sichere Übermittlung wird nach Einrichtung
+   der Datenbank freigeschaltet.
+  </div>
+ </div>
+</main>
+
+<footer>
+ GameIdea. – Jede große Idee beginnt irgendwo.
+</footer>
+
+<script>
+document.getElementById("ideaForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ document.getElementById("notice").style.display="block";
+});
+</script>
+
+</body>
+</html>
