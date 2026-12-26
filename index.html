@@ -138,7 +138,7 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 </div>
 
 <footer>GameIdea. – Jede große Idee beginnt irgendwo.</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 const SUPABASE_URL = "https://jbpsorqowfrcsyjrhffs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BI44ZDsPz6yCPIYWoTNRrA_uJXyPpst";
@@ -146,8 +146,8 @@ let supabase = null;
 const supabaseReady = (async () => {
  if (!window.supabase?.createClient) {
   const sources = [
-   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js",
-   "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+   "https://unpkg.com/@supabase/supabase-js@2"
   ];
   let loaded = false;
   for (const src of sources) {
