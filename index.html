@@ -82,6 +82,8 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
   <h2>Reiche deine Spielidee ein</h2>
   <p>Beschreibe deine Idee möglichst ausführlich. Jede Einsendung wird vertraulich behandelt.</p>
   <form id="ideaForm">
+   <label for="ideaUsername">Dein Username</label>
+   <input id="ideaUsername" readonly placeholder="Bitte zuerst anmelden oder registrieren">
    <label for="title">Titel deiner Spielidee</label>
    <input id="title" required maxlength="100" placeholder="Wie soll dein Spiel heißen?">
    <label for="genre">Spielgenre</label>
@@ -90,8 +92,6 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
    </select>
    <label for="description">Beschreibung deiner Idee</label>
    <textarea id="description" required maxlength="10000" placeholder="Wie funktioniert dein Spiel? Was macht es besonders?"></textarea>
-   <label for="email">E-Mail-Adresse (optional)</label>
-   <input id="email" type="email" placeholder="Deine E-Mail-Adresse">
    <button class="primary" type="submit">Spielidee einreichen →</button>
   </form>
   <div class="notice" id="notice">Das Einreichungsformular ist vorbereitet. Die sichere Übermittlung wird nach Einrichtung der Datenbank freigeschaltet.</div>
@@ -109,8 +109,9 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
   </div>
   <form class="auth-form" id="authForm">
    <div id="nameField" hidden>
-    <label for="accountName">Dein Name</label>
-    <input id="accountName" autocomplete="name" placeholder="Vor- und Nachname">
+    <label for="accountUsername">Username</label>
+    <input id="accountUsername" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="3–20 Zeichen: Buchstaben, Zahlen, _">
+    <p style="margin:6px 0;color:#888;font-size:12px">Jeder Username kann nur einmal vergeben werden.</p>
    </div>
    <label for="accountEmail">E-Mail-Adresse</label>
    <input id="accountEmail" type="email" autocomplete="email" required placeholder="name@beispiel.de">
@@ -171,6 +172,7 @@ const backdrop=document.getElementById("authBackdrop");
 const loginTab=document.getElementById("loginTab");
 const registerTab=document.getElementById("registerTab");
 const nameField=document.getElementById("nameField");
+const usernameField=document.getElementById("accountUsername");
 const password=document.getElementById("accountPassword");
 const submit=document.getElementById("authSubmit");
 const title=document.getElementById("authTitle");
@@ -198,7 +200,7 @@ function setMode(next){
  loginTab.setAttribute("aria-selected",String(!registering));
  registerTab.setAttribute("aria-selected",String(registering));
  nameField.hidden=!registering;
- document.getElementById("accountName").required=registering;
+ usernameField.required=registering;
  password.autocomplete=registering?"new-password":"current-password";
  submit.textContent=registering?"Konto erstellen":"Anmelden";
  title.textContent=registering?"Konto erstellen":"Willkommen zurück";
@@ -213,6 +215,7 @@ function showSignedOut(){
  document.getElementById("profileButton").title="Anmelden";
  document.getElementById("profileButton").setAttribute("aria-label","Anmelden oder registrieren");
  document.getElementById("profileButtonLabel").textContent="Anmelden";
+ document.getElementById("ideaUsername").value="";
  loginTab.parentElement.hidden=false;
  accountPanel.hidden=true;
  authForm.hidden=false;
@@ -228,12 +231,19 @@ function showAccount(user){
  accountPanel.hidden=false;
  authNote.hidden=true;
  title.textContent="Dein GameIdea-Konto";
- subtitle.textContent=user.email||"Du bist angemeldet.";
- document.getElementById("accountStatus").textContent="Angemeldet als "+(user.email||"GameIdea-Nutzer");
+ subtitle.textContent="Angemeldet als GameIdea-Nutzer";
+ document.getElementById("accountStatus").textContent="Angemeldet";
+ loadMyProfile(user);
  document.getElementById("profileButton").title="Abmelden";
  document.getElementById("profileButton").setAttribute("aria-label","Abmelden");
  document.getElementById("profileButtonLabel").textContent="Abmelden";
  loadMyIdeas();
+}
+async function loadMyProfile(user){
+ const field=document.getElementById("ideaUsername");
+ const {data,error}=await supabase.from("profiles").select("username").eq("user_id",user.id).single();
+ if(error){field.value="";field.placeholder="Username konnte nicht geladen werden: "+error.message;return;}
+ field.value=data.username;
 }
 async function checkAdminAccess(user){
  const adminButton=document.getElementById("adminButton");
@@ -245,9 +255,9 @@ async function checkAdminAccess(user){
 async function loadAdminIdeas(){
  const status=document.getElementById("adminStatus"), body=document.getElementById("adminIdeasBody");
  status.textContent="Lade alle Spielideen …";body.replaceChildren();
- const {data,error}=await supabase.from("ideas").select("id,title,genre,description,email,created_at,is_favorite").order("genre",{ascending:true}).order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("ideas").select("id,title,genre,description,created_at,is_favorite,profiles(username)").order("genre",{ascending:true}).order("created_at",{ascending:false});
  if(error){status.textContent="Fehler beim Laden: "+error.message;return;}
- allAdminIdeas=data||[];
+ allAdminIdeas=(data||[]).map(x=>({...x,username:x.profiles?.username||"Unbekannt"}));
  const genres=[...new Set(allAdminIdeas.map(x=>x.genre||"Ohne Genre"))].sort((a,b)=>a.localeCompare(b,"de"));
  const filter=document.getElementById("genreFilter"),old=filter.value;
  filter.replaceChildren(new Option("Alle Genres",""));genres.forEach(g=>filter.add(new Option(g,g)));
@@ -267,7 +277,7 @@ function renderAdminIdeas(){
   const tr=document.createElement("tr");
   const add=(value,cls)=>{const td=document.createElement("td");if(value instanceof Node)td.append(value);else td.textContent=value;if(cls)td.className=cls;tr.append(td);return td;};
   const fav=document.createElement("button");fav.className="admin-action";fav.textContent=idea.is_favorite?"★":"☆";fav.title="Favorit umschalten";fav.addEventListener("click",()=>toggleFavorite(idea));add(fav);
-  add(idea.title||"Ohne Titel");add(idea.genre||"Ohne Genre");add(idea.description||"","idea-description");add(idea.email||"Nicht angegeben");add(new Date(idea.created_at).toLocaleDateString("de-DE"));
+  add(idea.title||"Ohne Titel");add(idea.genre||"Ohne Genre");add(idea.description||"","idea-description");add(idea.username||"Unbekannt");add(new Date(idea.created_at).toLocaleDateString("de-DE"));
   const actions=document.createElement("td"),copy=document.createElement("button"),del=document.createElement("button");
   copy.className="admin-action";copy.textContent="Kopieren";copy.addEventListener("click",()=>copyIdea(idea));
   del.className="admin-action danger";del.textContent="Löschen";del.addEventListener("click",()=>deleteIdea(idea));
@@ -345,12 +355,16 @@ authForm.addEventListener("submit",async e=>{
   const email=document.getElementById("accountEmail").value.trim();
   const pass=password.value;
   if(mode==="register"){
-   const displayName=document.getElementById("accountName").value.trim();
+   const username=usernameField.value.trim();
+   if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) throw new Error("Der Username muss 3–20 Zeichen lang sein und darf nur Buchstaben, Zahlen und Unterstriche enthalten.");
    const {data,error}=await supabase.auth.signUp({
     email,password:pass,
-    options:{data:{display_name:displayName},emailRedirectTo:window.location.href.split("#")[0]}
+    options:{data:{username},emailRedirectTo:window.location.href.split("#")[0]}
    });
-   if(error) throw error;
+   if(error){
+    if(/profiles_username_lower_unique|duplicate key|unique/i.test(error.message||"")) throw new Error("Dieser Username ist bereits vergeben. Bitte wähle einen anderen.");
+    throw error;
+   }
    if(data.session&&data.user){showAccount(data.user);showMessage("Dein Konto wurde erstellt. Willkommen bei GameIdea!");}
    else{showMessage("Fast geschafft! Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach. Danach kannst du dich anmelden.");}
   }else{
@@ -411,7 +425,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
   if(error) throw error;
   if(!data?.id) throw new Error("Die Datenbank hat die Speicherung nicht bestätigt. Bitte versuche es erneut.");
   notice.style.display="block";
-  notice.textContent="Danke! Deine Spielidee wurde erfolgreich gespeichert.";
+  notice.textContent="Danke! Deine Spielidee wurde erfolgreich in der Datenbank gespeichert.";
   form.reset();
   currentUser=user;
   await loadMyIdeas();
