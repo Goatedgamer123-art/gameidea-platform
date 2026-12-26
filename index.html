@@ -144,7 +144,7 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 (() => {
 const SUPABASE_URL = "https://jbpsorqowfrcsyjrhffs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BI44ZDsPz6yCPIYWoTNRrA_uJXyPpst";
-let supabase = null;
+let gameIdeaClient = null;
 const supabaseReady = (async () => {
  if (!window.supabase?.createClient) {
   const sources = [
@@ -165,8 +165,8 @@ const supabaseReady = (async () => {
   }
   if (!loaded && !window.supabase?.createClient) throw new Error("Die Verbindungskomponente konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und lade die Seite neu.");
  }
- supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
- return supabase;
+ gameIdeaClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ return gameIdeaClient;
 })();
 
 const backdrop=document.getElementById("authBackdrop");
@@ -243,13 +243,13 @@ function showAccount(user){
 }
 async function loadMyProfile(user){
  const field=document.getElementById("ideaUsername");
- const {data,error}=await supabase.from("profiles").select("username").eq("user_id",user.id).single();
+ const {data,error}=await gameIdeaClient.from("profiles").select("username").eq("user_id",user.id).single();
  if(error){field.value="";field.placeholder="Username konnte nicht geladen werden: "+error.message;return;}
  field.value=data.username;
 }
 async function checkAdminAccess(user){
  const adminButton=document.getElementById("adminButton");
- const {data,error}=await supabase.rpc("is_gameidea_admin");
+ const {data,error}=await gameIdeaClient.rpc("is_gameidea_admin");
  isGameIdeaAdmin=!error && data===true;
  adminButton.style.display=isGameIdeaAdmin?"block":"none";
  if(!isGameIdeaAdmin)document.getElementById("adminPanel").hidden=true;
@@ -257,7 +257,7 @@ async function checkAdminAccess(user){
 async function loadAdminIdeas(){
  const status=document.getElementById("adminStatus"), body=document.getElementById("adminIdeasBody");
  status.textContent="Lade alle Spielideen …";body.replaceChildren();
- const {data,error}=await supabase.from("ideas").select("id,title,genre,description,created_at,is_favorite,profiles(username)").order("genre",{ascending:true}).order("created_at",{ascending:false});
+ const {data,error}=await gameIdeaClient.from("ideas").select("id,title,genre,description,created_at,is_favorite,profiles(username)").order("genre",{ascending:true}).order("created_at",{ascending:false});
  if(error){status.textContent="Fehler beim Laden: "+error.message;return;}
  allAdminIdeas=(data||[]).map(x=>({...x,username:x.profiles?.username||"Unbekannt"}));
  const genres=[...new Set(allAdminIdeas.map(x=>x.genre||"Ohne Genre"))].sort((a,b)=>a.localeCompare(b,"de"));
@@ -287,13 +287,13 @@ function renderAdminIdeas(){
  });
 }
 async function toggleFavorite(idea){
- const {error}=await supabase.from("ideas").update({is_favorite:!idea.is_favorite}).eq("id",idea.id);
+ const {error}=await gameIdeaClient.from("ideas").update({is_favorite:!idea.is_favorite}).eq("id",idea.id);
  if(error){document.getElementById("adminStatus").textContent="Favorit konnte nicht geändert werden: "+error.message;return;}
  idea.is_favorite=!idea.is_favorite;renderAdminIdeas();
 }
 async function deleteIdea(idea){
  if(!confirm("Spielidee „"+idea.title+"“ wirklich dauerhaft löschen?"))return;
- const {error}=await supabase.from("ideas").delete().eq("id",idea.id);
+ const {error}=await gameIdeaClient.from("ideas").delete().eq("id",idea.id);
  if(error){document.getElementById("adminStatus").textContent="Löschen fehlgeschlagen: "+error.message;return;}
  allAdminIdeas=allAdminIdeas.filter(x=>x.id!==idea.id);renderAdminIdeas();
 }
@@ -310,7 +310,7 @@ document.getElementById("sortIdeas").addEventListener("change",renderAdminIdeas)
 async function loadMyIdeas(){
  const list=document.getElementById("myIdeas");
  list.textContent="Lade deine Einsendungen …";
- const {data,error}=await supabase.from("ideas").select("id,title,genre,description,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ const {data,error}=await gameIdeaClient.from("ideas").select("id,title,genre,description,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error){list.textContent="Deine Einsendungen konnten nicht geladen werden: "+error.message;return;}
  if(!data.length){list.textContent="Du hast noch keine Spielideen eingereicht.";return;}
  list.replaceChildren();
@@ -335,7 +335,7 @@ window.openGameIdeaAuth=function(event){
  (async()=>{
   try{
    await supabaseReady;
-   const {error}=await supabase.auth.signOut();
+   const {error}=await gameIdeaClient.auth.signOut();
    if(error) throw error;
    showSignedOut();
    backdrop.style.removeProperty("display");
@@ -362,10 +362,10 @@ authForm.addEventListener("submit",async e=>{
   if(mode==="register"){
    const username=usernameField.value.trim();
    if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) throw new Error("Der Username muss 3–20 Zeichen lang sein und darf nur Buchstaben, Zahlen und Unterstriche enthalten.");
-   const {data:available,error:availabilityError}=await supabase.rpc("is_gameidea_username_available",{candidate:username});
+   const {data:available,error:availabilityError}=await gameIdeaClient.rpc("is_gameidea_username_available",{candidate:username});
    if(availabilityError) throw availabilityError;
    if(available!==true) throw new Error("Dieser Username ist bereits vergeben. Bitte wähle einen anderen.");
-   const {data,error}=await supabase.auth.signUp({
+   const {data,error}=await gameIdeaClient.auth.signUp({
     email,password:pass,
     options:{data:{username},emailRedirectTo:window.location.href.split("#")[0]}
    });
@@ -376,7 +376,7 @@ authForm.addEventListener("submit",async e=>{
    if(data.session&&data.user){showAccount(data.user);showMessage("Dein Konto wurde erstellt. Willkommen bei GameIdea!");}
    else{showMessage("Fast geschafft! Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach. Danach kannst du dich anmelden.");}
   }else{
-   const {data,error}=await supabase.auth.signInWithPassword({email,password:pass});
+   const {data,error}=await gameIdeaClient.auth.signInWithPassword({email,password:pass});
    if(error) throw error;
    showAccount(data.user);
   }
@@ -386,18 +386,18 @@ authForm.addEventListener("submit",async e=>{
 document.getElementById("logoutButton").addEventListener("click",async()=>{
  try {
   await supabaseReady;
-  const {error}=await supabase.auth.signOut();
+  const {error}=await gameIdeaClient.auth.signOut();
   if(error) throw error;
   showSignedOut();
   backdrop.classList.remove("open");
  } catch(err){document.getElementById("accountStatus").textContent=err.message||"Abmelden fehlgeschlagen.";}
 });
 supabaseReady.then(async()=>{
- supabase.auth.onAuthStateChange((event,session)=>{
+ gameIdeaClient.auth.onAuthStateChange((event,session)=>{
   if(event==="SIGNED_IN" && session?.user) queueMicrotask(()=>showAccount(session.user));
   if(event==="SIGNED_OUT") queueMicrotask(showSignedOut);
  });
- const {data:{user},error}=await supabase.auth.getUser();
+ const {data:{user},error}=await gameIdeaClient.auth.getUser();
  if(error) console.warn("GameIdea Sitzung konnte nicht geladen werden:",error.message);
  if(user) showAccount(user); else showSignedOut();
 }).catch(err=>console.error("GameIdea Auth konnte nicht gestartet werden:",err));
@@ -412,7 +412,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
  button.textContent="Wird übermittelt …";
  try {
   await supabaseReady;
-  const {data:{user},error:authError}=await supabase.auth.getUser();
+  const {data:{user},error:authError}=await gameIdeaClient.auth.getUser();
   if(authError) throw authError;
   if(!user){
    backdrop.classList.add("open");
@@ -429,7 +429,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
    email:user.email||null
   };
   if(!payload.title||!payload.genre||!payload.description) throw new Error("Bitte fülle Titel, Genre und Beschreibung vollständig aus.");
-  const {data,error}=await supabase.from("ideas").insert(payload).select("id").single();
+  const {data,error}=await gameIdeaClient.from("ideas").insert(payload).select("id").single();
   if(error) throw error;
   if(!data?.id) throw new Error("Die Datenbank hat die Speicherung nicht bestätigt. Bitte versuche es erneut.");
   notice.style.display="block";
