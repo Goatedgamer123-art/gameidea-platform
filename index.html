@@ -322,27 +322,28 @@ async function loadMyIdeas(){
  });
 }
 document.getElementById("profileButton").addEventListener("click",()=>{
- // Dialog sofort öffnen; nicht auf das Laden der Supabase-Bibliothek warten.
  if(!currentUser){
+  backdrop.style.display="flex";
   backdrop.classList.add("open");
   loginTab.parentElement.hidden=false;
   setMode("login");
-  loginTab.focus();
   return;
  }
  (async()=>{
-  try {
+  try{
    await supabaseReady;
    const {error}=await supabase.auth.signOut();
    if(error) throw error;
    showSignedOut();
+   backdrop.style.display="";
    backdrop.classList.remove("open");
-  } catch(err){showMessage(err.message||"Abmelden fehlgeschlagen.",true);}
+  }catch(err){showMessage(err.message||"Abmelden fehlgeschlagen.",true);}
  })();
 });
-document.getElementById("closeAuth").addEventListener("click",()=>backdrop.classList.remove("open"));
-backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.classList.remove("open");});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")backdrop.classList.remove("open");});
+function closeAuthModal(){backdrop.classList.remove("open");backdrop.style.display="";}
+document.getElementById("closeAuth").addEventListener("click",closeAuthModal);
+backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeAuthModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAuthModal();});
 loginTab.addEventListener("click",()=>{loginTab.parentElement.hidden=false;setMode("login");});
 registerTab.addEventListener("click",()=>{loginTab.parentElement.hidden=false;setMode("register");});
 
