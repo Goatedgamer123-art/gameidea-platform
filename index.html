@@ -37,6 +37,7 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 .auth-modal h2{margin:0 35px 8px 0;font-size:25px}
 .auth-subtitle{color:#999;font-size:14px;line-height:1.5;margin:0 0 20px}
 .close-modal{position:absolute;right:17px;top:15px;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:9px;background:#252936;color:#ddd;font-size:23px;cursor:pointer}
+.auth-tabs[hidden]{display:none}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;background:#0c0f16;border-radius:10px;margin:20px 0}
 .auth-tabs button{margin:0;padding:11px;border:0;border-radius:7px;background:transparent;color:#aaa;font-weight:bold;cursor:pointer}
 .auth-tabs button.active{background:#302a49;color:#fff}
@@ -139,16 +140,16 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 </div>
 
 <footer>GameIdea. – Jede große Idee beginnt irgendwo.</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
+(() => {
 const SUPABASE_URL = "https://jbpsorqowfrcsyjrhffs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BI44ZDsPz6yCPIYWoTNRrA_uJXyPpst";
 let supabase = null;
 const supabaseReady = (async () => {
  if (!window.supabase?.createClient) {
   const sources = [
-   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-   "https://unpkg.com/@supabase/supabase-js@2"
+   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0",
+   "https://unpkg.com/@supabase/supabase-js@2.121.0"
   ];
   let loaded = false;
   for (const src of sources) {
@@ -200,6 +201,7 @@ function setMode(next){
  loginTab.setAttribute("aria-selected",String(!registering));
  registerTab.setAttribute("aria-selected",String(registering));
  nameField.hidden=!registering;
+ usernameField.disabled=!registering;
  usernameField.required=registering;
  password.autocomplete=registering?"new-password":"current-password";
  submit.textContent=registering?"Konto erstellen":"Anmelden";
@@ -325,7 +327,6 @@ window.openGameIdeaAuth=function(event){
  if(event){event.preventDefault();event.stopPropagation();}
  if(!currentUser){
   backdrop.hidden=false;
-  backdrop.style.setProperty("display","flex","important");
   backdrop.classList.add("open");
   loginTab.parentElement.hidden=false;
   setMode("login");
@@ -451,6 +452,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
  // Ein zweiter getUser()-Aufruf darf currentUser nicht setzen, ohne auch die Oberfläche
  // über showAccount() zu aktualisieren. Sonst bleibt der Button auf „Anmelden“,
  // behandelt Klicks intern aber bereits als angemeldet.
+})();
 </script>
 </body>
 </html>
