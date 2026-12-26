@@ -311,21 +311,24 @@ async function loadMyIdeas(){
   item.append(heading,meta,desc); list.append(item);
  });
 }
-document.getElementById("profileButton").addEventListener("click",async()=>{
- try {
-  await supabaseReady;
-  if(currentUser){
+document.getElementById("profileButton").addEventListener("click",()=>{
+ // Dialog sofort öffnen; nicht auf das Laden der Supabase-Bibliothek warten.
+ if(!currentUser){
+  backdrop.classList.add("open");
+  loginTab.parentElement.hidden=false;
+  setMode("login");
+  loginTab.focus();
+  return;
+ }
+ (async()=>{
+  try {
+   await supabaseReady;
    const {error}=await supabase.auth.signOut();
    if(error) throw error;
    showSignedOut();
    backdrop.classList.remove("open");
-  } else {
-   backdrop.classList.add("open");
-   loginTab.parentElement.hidden=false;
-   setMode("login");
-   loginTab.focus();
-  }
- } catch(err){showMessage(err.message||"Aktion fehlgeschlagen.",true);}
+  } catch(err){showMessage(err.message||"Abmelden fehlgeschlagen.",true);}
+ })();
 });
 document.getElementById("closeAuth").addEventListener("click",()=>backdrop.classList.remove("open"));
 backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.classList.remove("open");});
