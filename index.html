@@ -11,7 +11,7 @@ header{padding:22px 7%;display:flex;justify-content:space-between;align-items:ce
 .logo{font-size:25px;font-weight:bold;color:#8b7cff}
 .header-actions{display:flex;align-items:center;gap:22px}
 nav a{color:#aaa;text-decoration:none;font-size:14px}
-.profile-button{width:43px;height:43px;margin:0;padding:0;border:1px solid #373249;border-radius:50%;background:#191626;color:#c9c0ff;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.profile-button{min-height:43px;margin:0;padding:0 14px;border:1px solid #373249;border-radius:12px;background:#191626;color:#c9c0ff;display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
 .profile-button:hover{background:#29233e;border-color:#9282ff}
 .profile-button svg{width:21px;height:21px}
 .hero{text-align:center;padding:85px 20px 65px;background:radial-gradient(ellipse at top,#252044,#0b0d12 70%)}
@@ -67,7 +67,7 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
  <div class="header-actions">
   <nav><a href="#einreichen">Idee einreichen</a></nav>
   <button class="profile-button" id="profileButton" type="button" aria-label="Anmelden oder registrieren" title="Konto">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg><span id="profileButtonLabel">Anmelden</span>
   </button>
  </div>
 </header>
@@ -142,7 +142,30 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
 <script>
 const SUPABASE_URL = "https://jbpsorqowfrcsyjrhffs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BI44ZDsPz6yCPIYWoTNRrA_uJXyPpst";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabase = null;
+const supabaseReady = (async () => {
+ if (!window.supabase?.createClient) {
+  const sources = [
+   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js",
+   "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+  ];
+  let loaded = false;
+  for (const src of sources) {
+   try {
+    await new Promise((resolve,reject) => {
+     const script=document.createElement("script");
+     script.src=src; script.async=true;
+     script.onload=resolve; script.onerror=()=>reject(new Error("Supabase-Bibliothek konnte nicht geladen werden."));
+     document.head.appendChild(script);
+    });
+    if (window.supabase?.createClient) { loaded=true; break; }
+   } catch (_) {}
+  }
+  if (!loaded && !window.supabase?.createClient) throw new Error("Die Verbindungskomponente konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und lade die Seite neu.");
+ }
+ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ return supabase;
+})();
 
 const backdrop=document.getElementById("authBackdrop");
 const loginTab=document.getElementById("loginTab");
@@ -196,6 +219,7 @@ function showAccount(user){
  subtitle.textContent=user.email||"Du bist angemeldet.";
  document.getElementById("accountStatus").textContent="Angemeldet als "+(user.email||"GameIdea-Nutzer");
  document.getElementById("profileButton").title="Mein Konto";
+ document.getElementById("profileButtonLabel").textContent="Mein Konto";
  loadMyIdeas();
 }
 async function checkAdminAccess(user){
@@ -276,6 +300,9 @@ async function loadMyIdeas(){
 }
 document.getElementById("profileButton").addEventListener("click",async()=>{
  backdrop.classList.add("open");
+ loginTab.parentElement.hidden=false;
+ setMode("login");
+ try { await supabaseReady; } catch(err) { showMessage(err.message,true); return; }
  const {data:{user}}=await supabase.auth.getUser();
  if(user){showAccount(user);}else{loginTab.parentElement.hidden=false;setMode("login");loginTab.focus();}
 });
@@ -287,6 +314,7 @@ registerTab.addEventListener("click",()=>{loginTab.parentElement.hidden=false;se
 
 authForm.addEventListener("submit",async e=>{
  e.preventDefault();
+ try { await supabaseReady; } catch(err) { showMessage(err.message,true); return; }
  submit.disabled=true;
  submit.textContent="Einen Moment …";
  try{
@@ -310,9 +338,11 @@ authForm.addEventListener("submit",async e=>{
  finally{submit.disabled=false;submit.textContent=mode==="register"?"Konto erstellen":"Anmelden";}
 });
 document.getElementById("logoutButton").addEventListener("click",async()=>{
+ try { await supabaseReady; } catch(err) { document.getElementById("accountStatus").textContent=err.message; return; }
  const {error}=await supabase.auth.signOut();
  if(error){document.getElementById("accountStatus").textContent=error.message;return;}
  currentUser=null;
+ document.getElementById("profileButtonLabel").textContent="Anmelden";
  loginTab.parentElement.hidden=false;
  setMode("login");
 });
@@ -323,6 +353,7 @@ supabase.auth.onAuthStateChange((_event,session)=>{
 
 document.getElementById("ideaForm").addEventListener("submit",async function(e){
  e.preventDefault();
+ try { await supabaseReady; } catch(err) { const n=document.getElementById("notice"); n.style.display="block"; n.textContent=err.message; return; }
  const {data:{user}}=await supabase.auth.getUser();
  if(!user){
   backdrop.classList.add("open");loginTab.parentElement.hidden=false;setMode("login");
@@ -351,6 +382,7 @@ document.getElementById("ideaForm").addEventListener("submit",async function(e){
  }
 });
 (async()=>{
+ try { await supabaseReady; } catch(err) { console.error(err); return; }
  const {data:{user}}=await supabase.auth.getUser();
  if(user) currentUser=user;
 })();
