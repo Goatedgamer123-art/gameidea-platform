@@ -66,7 +66,7 @@ footer{text-align:center;padding:30px;color:#666;border-top:1px solid #252936;fo
  <div class="logo">GameIdea.</div>
  <div class="header-actions">
   <nav><a href="#einreichen">Idee einreichen</a></nav>
-  <button class="profile-button" id="profileButton" type="button" aria-label="Anmelden oder registrieren" title="Konto" onclick="document.getElementById('authBackdrop').classList.add('open')">
+  <button class="profile-button" id="profileButton" type="button" aria-label="Anmelden oder registrieren" title="Konto" >
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg><span id="profileButtonLabel">Anmelden</span>
   </button>
  </div>
@@ -208,6 +208,18 @@ function setMode(next){
  accountPanel.hidden=true;
  authNote.hidden=false;
 }
+function showSignedOut(){
+ currentUser=null;
+ document.getElementById("profileButton").title="Anmelden";
+ document.getElementById("profileButton").setAttribute("aria-label","Anmelden oder registrieren");
+ document.getElementById("profileButtonLabel").textContent="Anmelden";
+ loginTab.parentElement.hidden=false;
+ accountPanel.hidden=true;
+ authForm.hidden=false;
+ authNote.hidden=false;
+ title.textContent="Willkommen bei GameIdea";
+ subtitle.textContent="Melde dich an oder erstelle ein kostenloses Konto.";
+}
 function showAccount(user){
  currentUser=user;
  checkAdminAccess(user);
@@ -218,8 +230,9 @@ function showAccount(user){
  title.textContent="Dein GameIdea-Konto";
  subtitle.textContent=user.email||"Du bist angemeldet.";
  document.getElementById("accountStatus").textContent="Angemeldet als "+(user.email||"GameIdea-Nutzer");
- document.getElementById("profileButton").title="Mein Konto";
- document.getElementById("profileButtonLabel").textContent="Mein Konto";
+ document.getElementById("profileButton").title="Abmelden";
+ document.getElementById("profileButton").setAttribute("aria-label","Abmelden");
+ document.getElementById("profileButtonLabel").textContent="Abmelden";
  loadMyIdeas();
 }
 async function checkAdminAccess(user){
@@ -299,12 +312,20 @@ async function loadMyIdeas(){
  });
 }
 document.getElementById("profileButton").addEventListener("click",async()=>{
- backdrop.classList.add("open");
- loginTab.parentElement.hidden=false;
- setMode("login");
- try { await supabaseReady; } catch(err) { showMessage(err.message,true); return; }
- const {data:{user}}=await supabase.auth.getUser();
- if(user){showAccount(user);}else{loginTab.parentElement.hidden=false;setMode("login");loginTab.focus();}
+ try {
+  await supabaseReady;
+  if(currentUser){
+   const {error}=await supabase.auth.signOut();
+   if(error) throw error;
+   showSignedOut();
+   backdrop.classList.remove("open");
+  } else {
+   backdrop.classList.add("open");
+   loginTab.parentElement.hidden=false;
+   setMode("login");
+   loginTab.focus();
+  }
+ } catch(err){showMessage(err.message||"Aktion fehlgeschlagen.",true);}
 });
 document.getElementById("closeAuth").addEventListener("click",()=>backdrop.classList.remove("open"));
 backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.classList.remove("open");});
@@ -338,51 +359,70 @@ authForm.addEventListener("submit",async e=>{
  finally{submit.disabled=false;submit.textContent=mode==="register"?"Konto erstellen":"Anmelden";}
 });
 document.getElementById("logoutButton").addEventListener("click",async()=>{
- try { await supabaseReady; } catch(err) { document.getElementById("accountStatus").textContent=err.message; return; }
- const {error}=await supabase.auth.signOut();
- if(error){document.getElementById("accountStatus").textContent=error.message;return;}
- currentUser=null;
- document.getElementById("profileButtonLabel").textContent="Anmelden";
- loginTab.parentElement.hidden=false;
- setMode("login");
+ try {
+  await supabaseReady;
+  const {error}=await supabase.auth.signOut();
+  if(error) throw error;
+  showSignedOut();
+  backdrop.classList.remove("open");
+ } catch(err){document.getElementById("accountStatus").textContent=err.message||"Abmelden fehlgeschlagen.";}
 });
-supabaseReady.then(()=>{
- supabase.auth.onAuthStateChange((_event,session)=>{
-  if(session?.user) currentUser=session.user;
-  else currentUser=null;
+supabaseReady.then(async()=>{
+ supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_IN" && session?.user) queueMicrotask(()=>showAccount(session.user));
+  if(event==="SIGNED_OUT") queueMicrotask(showSignedOut);
  });
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error) console.warn("GameIdea Sitzung konnte nicht geladen werden:",error.message);
+ if(user) showAccount(user); else showSignedOut();
 }).catch(err=>console.error("GameIdea Auth konnte nicht gestartet werden:",err));
 
 document.getElementById("ideaForm").addEventListener("submit",async function(e){
  e.preventDefault();
- try { await supabaseReady; } catch(err) { const n=document.getElementById("notice"); n.style.display="block"; n.textContent=err.message; return; }
- const {data:{user}}=await supabase.auth.getUser();
- if(!user){
-  backdrop.classList.add("open");loginTab.parentElement.hidden=false;setMode("login");
-  showMessage("Bitte melde dich zuerst an, damit wir deine Spielidee deinem Konto zuordnen können.",true);
-  return;
- }
- const button=this.querySelector('button[type="submit"]');
- button.disabled=true;button.textContent="Wird übermittelt …";
- const payload={
-  user_id:user.id,
-  title:document.getElementById("title").value.trim(),
-  genre:document.getElementById("genre").value,
-  description:document.getElementById("description").value.trim(),
-  email:user.email||null
- };
- const {error}=await supabase.from("ideas").insert(payload);
- button.disabled=false;button.textContent="Spielidee einreichen →";
+ const form=this;
+ const button=form.querySelector('button[type="submit"]');
  const notice=document.getElementById("notice");
- notice.style.display="block";
- if(error){
-  notice.textContent="Deine Spielidee konnte nicht gespeichert werden: "+error.message;
- }else{
-  notice.textContent="Danke! Deine Spielidee wurde sicher übermittelt und deinem Konto zugeordnet.";
-  this.reset();
-  if(currentUser) loadMyIdeas();
+ notice.style.display="none";
+ button.disabled=true;
+ button.textContent="Wird übermittelt …";
+ try {
+  await supabaseReady;
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(authError) throw authError;
+  if(!user){
+   backdrop.classList.add("open");
+   loginTab.parentElement.hidden=false;
+   setMode("login");
+   showMessage("Bitte melde dich zuerst an, bevor du eine Spielidee einreichst.",true);
+   return;
+  }
+  const payload={
+   user_id:user.id,
+   title:document.getElementById("title").value.trim(),
+   genre:document.getElementById("genre").value,
+   description:document.getElementById("description").value.trim(),
+   email:user.email||null
+  };
+  if(!payload.title||!payload.genre||!payload.description) throw new Error("Bitte fülle Titel, Genre und Beschreibung vollständig aus.");
+  const {data,error}=await supabase.from("ideas").insert(payload).select("id").single();
+  if(error) throw error;
+  if(!data?.id) throw new Error("Die Datenbank hat die Speicherung nicht bestätigt. Bitte versuche es erneut.");
+  notice.style.display="block";
+  notice.textContent="Danke! Deine Spielidee wurde erfolgreich gespeichert.";
+  form.reset();
+  currentUser=user;
+  await loadMyIdeas();
+  if(isGameIdeaAdmin) await loadAdminIdeas();
+ } catch(err) {
+  notice.style.display="block";
+  notice.textContent="Deine Spielidee konnte nicht gespeichert werden: "+(err.message||"Unbekannter Fehler");
+  console.error("GameIdea Einreichung fehlgeschlagen:",err);
+ } finally {
+  button.disabled=false;
+  button.textContent="Spielidee einreichen →";
  }
 });
+
 (async()=>{
  try { await supabaseReady; } catch(err) { console.error(err); return; }
  const {data:{user}}=await supabase.auth.getUser();
